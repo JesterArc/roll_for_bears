@@ -1,30 +1,52 @@
 .create-session-page {
-  width: 100%;
-  box-sizing: border-box;
-  background-color: white;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
   padding: 40px 60px;
   min-height: calc(100vh - 6vh);
 }
 
 .session-form {
-  width: 100%;
   display: grid;
-  grid-template-columns: 1fr 450px;
-  gap: 60px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 24px;
+  min-width: 0;
 }
 
-.session-form-left {
-  width: 100%;
-  max-width: 750px;
+@media (min-width: 1200px) {
+  .create-session-page {
+    grid-template-columns: 20vw minmax(0, 1fr) 20vw;
+    grid-template-rows: minmax(0, 1fr);
+    height: calc(100vh - 6vh);
+  }
+
+  .session-form {
+    min-height: 0;
+    overflow-y: auto;
+  }
+}
+
+
+.session-form-left,
+.session-form-right {
   display: grid;
+  width: 100%;
+  min-width: 0;
+  padding: 16px;
   align-content: start;
-  gap: 8px;
+  gap: 16px;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 12px;
 }
 
 .session-top-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
   align-items: end
 }
 
@@ -40,20 +62,25 @@
 .session-name-input,
 .session-tagline-input {
   width: 100%;
+  min-width: 0;
   padding: 12px 14px;
   box-sizing: border-box;
-  border: 1px solid black;
+  border: 1px solid var(--rfb-border-grey);
   border-radius: 8px;
-  background-color: white;
+  background-color: var(--rfb-page-background);
   font-size: 16px;
-  color: black;
+  color: var(--rfb-primary-text);
+}
+
+.session-name-input::placeholder,
+.session-tagline-input::placeholder {
+  color: var(--rfb-secondary-text);
 }
 
 .session-name-input:focus,
 .session-tagline-input:focus {
-  outline: none;
-  border-color: black;
-  box-shadow: 0 2px rgba(0, 0, 0, 0.1);
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
 }
 
 .session-tagline-container label {
@@ -61,23 +88,52 @@
   font-weight: 500;
 }
 
-.session-edit-name-button {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 32px;
-  height: 32px;
+.session-edit-name-button,
+.generate-notes-info-button {
   display: grid;
   place-items: center;
+  width: 32px;
+  height: 32px;
   padding: 0;
-  background: none;
-  border: none;
+  border: 0;
   border-radius: 50%;
+  background: transparent;
 }
 
-.session-edit-name-button:hover {
-  background-color: whitesmoke;
+.session-edit-name-button {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
+}
+
+.session-edit-name-button:hover,
+.generate-notes-info-button:hover {
+  background-color: var(--rfb-component-background-grey-hover);
+}
+
+.session-edit-name-button > span,
+.generate-notes-info-button > span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  background-color: var(--rfb-primary-text);
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+}
+
+.session-edit-name-button > span {
+  mask-image: url("/edit-2-svgrepo-com.svg")
+}
+
+.generate-notes-info-button > span {
+  mask-image: url("/info-circle-svgrepo-com.svg")
+}
+
+.session-edit-name-button:hover > span,
+.generate-notes-info-button:hover > span {
+  background-color: var(--rfb-purple-soft-text);
 }
 
 .session-name-input {
@@ -91,33 +147,22 @@
 }
 
 .generate-notes {
-  width: 20px;
-  height: 20px;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--rfb-strong-purple);
+  color-scheme: dark;
+}
+
+.generate-notes:focus-visible {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
 }
 
 .generate-notes-container label {
   font-size: 14px;
   font-weight: 500;
-}
-
-.generate-notes-info-button {
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  background: none;
-  border: none;
-  border-radius: 50%;
-}
-
-.generate-notes-info-button:hover {
-  background-color: whitesmoke;
-}
-
-.generate-notes-info-button img {
-  width: 20px;
-  height: 20px;
 }
 
 .session-field {
@@ -130,21 +175,36 @@
   font-weight: 500;
 }
 
-.session-field input {
+.session-field input,
+.session-description {
   width: 100%;
+  min-width: 0;
   padding: 12px 14px;
-  box-sizing: border-box;
-  border: 1px solid black;
+  border: 1px solid var(--rfb-border-grey);
   border-radius: 8px;
-  background-color: white;
-  color: black;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
   font-size: 16px;
 }
 
-.session-field input:focus {
-  outline: none;
-  border-color: black;
-  box-shadow: 0 2px rgba(0, 0, 0, 0.1);
+.session-field input::placeholder,
+.session-description::placeholder {
+  color: var(--rfb-secondary-text);
+}
+
+.session-field input:focus,
+.session-description:focus {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
+.session-field input[type="date"] {
+  color-scheme: dark;
+}
+
+.session-description {
+  min-height: 100px;
+  resize: vertical;
 }
 
 .game-mode {
@@ -174,8 +234,9 @@
 
 .session-field-players-limit {
   display: grid;
-  grid-template-columns: max-content 90px max-content 90px;
+  grid-template-columns: max-content minmax(0, 90px) auto minmax(0, 90px);
   align-items: center;
+  justify-items: start;
   gap: 10px;
 }
 
@@ -185,28 +246,42 @@
 }
 
 .session-field-players-limit span {
-  font-size: 26px;
+  color: var(--rfb-secondary-text);
 }
 
 .players-limit-input {
   width: 100%;
+  min-width: 0;
   padding: 10px 12px;
-  box-sizing: border-box;
-  border: 1px solid black;
+  border: 1px solid var(--rfb-border-grey);
   border-radius: 8px;
-  background-color: white;
-  font-size: 16px;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
+  color-scheme: dark;
 }
 
 .players-limit-input:focus {
-  outline: none;
-  border-color: black;
-  box-shadow: 0 2px rgba(0, 0, 0, 0.1);
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
+.players-limit-input::placeholder {
+  color: var(--rfb-secondary-text);
+}
+
+@media (max-width: 480px) {
+  .session-field-players-limit {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    justify-content: stretch;
+  }
+
+  .session-field-players-limit label {
+    grid-column: 1 / -1;
+  }
 }
 
 .session-description-container {
   display: grid;
-
   gap: 8px;
 }
 
@@ -215,39 +290,12 @@
   font-weight: 500;
 }
 
-.session-description {
-  width: 100%;
-  min-height: 180px;
-  padding: 12px 14px;
-  box-sizing: border-box;
-  border: 1px solid black;
-  border-radius: 8px;
-  background-color: white;
-  color: black;
-  font-size: 16px;
-  resize: vertical;
-}
-
-.session-description:focus {
-  outline: none;
-  border-color: black;
-  box-shadow: 0 2px rgba(0, 0, 0, 0.1);
-}
-
-.session-form-right {
-  width: 100%;
-  display: grid;
-  align-content: start;
-  gap: 20px;
-}
-
 .session-players-header {
-  display: grid;
-  grid-template-columns: 1fr auto;
-
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   align-items: center;
-
-  gap: 20px;
+  gap: 12px;
 }
 
 .session-players-header h2 {
@@ -257,17 +305,18 @@
 }
 
 .requests-button {
-  padding: 10px 16px;
-  background-color: black;
-  border: 1px solid black;
+  min-height: 36px;
+  padding: 8px 12px;
+  background-color: var(--rfb-soft-purple);
+  border: 1px solid var(--rfb-border-purple);
   border-radius: 8px;
-  color: white;
+  color: var(--rfb-purple-soft-text);
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .requests-button:hover {
-  background-color: dimgray;
+  background-color: var(--rfb-soft-purple-hover);
 }
 
 .players-list {
@@ -278,64 +327,78 @@
 
 .player-row {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
-  padding: 12px 14px;
-  background-color: lightcyan;
-  border: 1px solid black;
+  gap: 12px;
+  padding: 10px 12px;
+  background-color: var(--rfb-page-background);
+  border: 1px solid var(--rfb-border-grey);
+  border-left: 3px solid var(--rfb-border-purple);
   border-radius: 8px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .player-info {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .player-name {
+  min-width: 0;
+  color: var(--rfb-primary-text);
   font-size: 16px;
   font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.player-avatar,
+.player-owner-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
 .player-avatar {
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-}
-
-.player-avatar img {
   width: 26px;
   height: 26px;
+  background-color: var(--rfb-primary-text);
+  mask: url("/profile-round-1342-svgrepo-com.svg") center / cover no-repeat;
 }
 
 .player-owner-icon {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-}
-
-.player-owner-icon img {
   width: 18px;
   height: 18px;
+  background-color: var(--rfb-purple-soft-text);
+  mask: url("/crown-svgrepo-com.svg") center / cover no-repeat;
 }
 
 .player-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 
+@media (max-width: 640px) {
+  .player-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .player-actions {
+    justify-content: flex-start;
+  }
+}
+
 .player-role-select {
-  min-width: 105px;
+  min-width: 100px;
   padding: 8px 10px;
-  background-color: white;
-  border: 1px solid black;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 14px;
+  color: var(--rfb-primary-text);
+  color-scheme: dark;
 }
 
 .player-role-select:focus {
@@ -349,16 +412,64 @@
   display: grid;
   place-items: center;
   padding: 0;
-  background: none;
+  background: transparent;
   border: none;
   border-radius: 50%;
 }
 
 .player-action-button:hover {
-  background-color: whitesmoke;
+  background-color: var(--rfb-component-background-grey-hover);
 }
 
-.player-action-button img {
-  width: 22px;
-  height: 22px;
+.player-role-select:focus-visible,
+.player-action-button:focus-visible {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
+.player-action-button > span {
+  width: 20px;
+  height: 20px;
+  background-color: var(--rfb-primary-text);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.player-action-button[data-icon="message"] > span {
+  mask-image: url("/message-square-dots-svgrepo-com.svg");
+}
+
+.player-action-button[data-icon="options"] > span {
+  mask-image: url("/options-vertical-svgrepo-com.svg");
+}
+
+.player-action-button[data-icon="delete"] > span {
+  mask-image: url("/delete-2-svgrepo-com.svg");
+}
+
+.create-session-submit {
+  justify-self: end;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background-color: var(--rfb-strong-purple);
+  color: var(--rfb-primary-for-purple-components-text);
+  font-weight: 600;
+}
+
+.create-session-submit:hover {
+  box-shadow: inset 0 0 0 2px var(--rfb-purple-soft-text);
+}
+
+.create-session-submit:focus-visible {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .session-top-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

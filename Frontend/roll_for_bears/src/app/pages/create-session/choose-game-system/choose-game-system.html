@@ -13,16 +13,20 @@
   <h2 id="game-system-list-title">Choose game system</h2>
 
   <div class="game-system-list-choices">
-<!--  TODO: dodac for -->
-    <label class="game-system-choice">
-      <span>D&amp;D 5e (2024 / 2014)</span>
-      <input type="radio" name="game-system" value="dnd" checked>
-    </label>
-
-    <label class="game-system-choice">
-      <span>Pathfinder 2e</span>
-      <input type="radio" name="game-system" value="pathfinder">
-    </label>
+    @for (system of gameSystems; track system.systemKey){
+      <label class="game-system-choice">
+        <span>
+          {{ system.label }}
+        </span>
+        <input
+          type="radio"
+          name="game-system"
+          [value]="system.systemKey"
+          [checked]="system.systemKey === 'dnd'"
+          (change)="selectGameSystem(system.systemKey)"
+        >
+      </label>
+    }
   </div>
 
   <section class="game-system-preview">
@@ -40,6 +44,7 @@
     <button
       class="game-system-confirm"
       type="button"
+      (click)="returnToForm()"
     >
       Confirm
     </button>

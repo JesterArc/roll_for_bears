@@ -13,10 +13,21 @@ export class ChooseGameSystem {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
 
-  private returnToForm(gameSystemName?: string): void {
+  protected readonly gameSystems = [
+    { systemKey: 'dnd', label: 'D&D 5e (2024 / 2014)'},
+    { systemKey: 'pathfinder', label: 'Pathfinder 2e' },
+  ]
+
+  protected selectedGameSystem = 'dnd';
+
+  protected selectGameSystem(systemKey: string): void {
+    this.selectedGameSystem = systemKey;
+  }
+
+  protected returnToForm(): void {
     this.router.navigate(['/create-session'], {
       state: {
-
+        gameSystemKey: this.selectedGameSystem || null,
       }
     });
   }

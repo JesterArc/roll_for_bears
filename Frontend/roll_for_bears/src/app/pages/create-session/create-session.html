@@ -2,6 +2,7 @@
 <app-nav-bar></app-nav-bar>
 
 <main class="create-session-page">
+  <div class="create-session-side-space" aria-hidden="true"></div>
 
   <form class="session-form" [formGroup]="sessionForm" (ngSubmit)="onSubmit()">
 
@@ -22,7 +23,7 @@
             type="button"
             aria-label="Edit session name"
           >
-            <img src="/edit-2-svgrepo-com.svg" alt="Edit">
+            <span aria-hidden="true"></span>
           </button>
         </div>
 
@@ -58,7 +59,7 @@
           type="button"
           aria-label="Generate notes information"
         >
-          <img src="/info-circle-svgrepo-com.svg" alt="info">
+          <span aria-hidden="true"></span>
         </button>
       </div>
 
@@ -171,16 +172,14 @@
         @for (player of players; track player.id){
           <div class="player-row">
             <div class="player-info">
-              <img src="/profile-round-1342-svgrepo-com.svg" alt="">
+              <span class="player-avatar" aria-hidden="true"></span>
 
               <span class="player-name">
                 {{ player.name }}
               </span>
 
               @if (player.is_owner){
-                <span class="player-owner-icon">
-                  <img src="/crown-svgrepo-com.svg" alt="(owner)">
-                </span>
+                <span class="player-owner-icon" aria-label="Session owner"></span>
               }
             </div>
 
@@ -203,16 +202,16 @@
                 </option>
               </select>
 
-              <button type="button" class="player-action-button">
-                <img src="/message-square-dots-svgrepo-com.svg" alt="">
+              <button type="button" class="player-action-button" data-icon="message">
+                <span aria-hidden="true"></span>
               </button>
 
-              <button type="button" class="player-action-button">
-                <img src="/options-vertical-svgrepo-com.svg" alt="">
+              <button type="button" class="player-action-button" data-icon="options">
+                <span aria-hidden="true"></span>
               </button>
 
-              <button type="button" class="player-action-button">
-                <img src="/delete-2-svgrepo-com.svg" alt="">
+              <button type="button" class="player-action-button" data-icon="delete">
+                <span aria-hidden="true"></span>
               </button>
             </div>
           </div>
@@ -220,8 +219,10 @@
       </div>
     </div>
 
-    <button type="submit">
+    <button type="submit" class="create-session-submit">
       Create Session
     </button>
   </form>
+
+  <div class="create-session-side-space" aria-hidden="true"></div>
 </main>

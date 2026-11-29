@@ -12,7 +12,7 @@ import { SessionService } from '../../Services/SessionsService';
   templateUrl: './create-session.html',
 })
 export class CreateSession {
-  private readonly _sessionService = inject(SessionService);
+  public readonly _sessionService = inject(SessionService);
   gameModes = [
     'Campaign',
     'One-shot'

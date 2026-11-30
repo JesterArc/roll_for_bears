@@ -13,5 +13,6 @@ public interface IUsersApi
     Task LogoutAsync(string tokenRequest, CancellationToken cancellationToken);
     Task<string?> GetPlayerUsernameAsync(Guid playerUuid, CancellationToken cancellationToken);
     Task<Dictionary<Guid, string>> GetUsernamesAsync(List<Guid> userUuids, CancellationToken cancellationToken);
-    Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken, string message="User not found");
+    Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken, string errorMessage="User not found");
+    Task<ProfileInfoDto> GetProfileInfoAsync(Guid userUuid, CancellationToken cancellationToken);
 }

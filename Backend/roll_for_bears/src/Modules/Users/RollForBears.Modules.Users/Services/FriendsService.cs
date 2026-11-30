@@ -103,11 +103,21 @@ public class FriendsService : IFriendsApi
         {
             if (fr.FriendUuid == userUuid)
             {
-                friendRequestsIncoming.Add(new FriendDto { Username = usernames[fr.UserUuid], FriendshipMutual = false });
+                friendRequestsIncoming.Add(new FriendDto
+                {
+                    Username = usernames[fr.UserUuid], 
+                    FriendshipMutual = false,
+                    Uuid = fr.UserUuid
+                });
             }
             else
             {
-                friendRequestsOutgoing.Add(new FriendDto { Username = usernames[fr.FriendUuid], FriendshipMutual = false });
+                friendRequestsOutgoing.Add(new FriendDto
+                {
+                    Username = usernames[fr.FriendUuid], 
+                    FriendshipMutual = false,
+                    Uuid = fr.FriendUuid
+                });
             }
         });
 
@@ -132,6 +142,7 @@ public class FriendsService : IFriendsApi
         return friends.Select(fr => new FriendDto
         {
             Username = usernames[fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid],
+            Uuid = fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid,
             FriendshipMutual = true
         }).ToList();
     }

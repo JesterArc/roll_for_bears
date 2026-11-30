@@ -19,7 +19,8 @@ internal sealed class UsersService : IUsersApi
     
     private readonly RefreshTokenGenerator _refreshTokenGenerator;
 
-    public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator, RefreshTokenGenerator refreshTokenGenerator)
+    public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator, 
+        RefreshTokenGenerator refreshTokenGenerator)
     {
         _dbContext = dbContext;
         _passwordHasher = passwordHasher;
@@ -202,15 +203,28 @@ internal sealed class UsersService : IUsersApi
         
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
+    
+    public async Task<ProfileInfoDto> GetProfileInfoAsync(Guid userUuid, CancellationToken cancellationToken)
+    {
+        await CheckIfUserExistsAsync(userUuid, cancellationToken);
+        var username = await _dbContext.Accounts.AsNoTracking().Where(ac => ac.Uuid == userUuid)
+            .Select(ac => ac.Username!).FirstAsync(cancellationToken);
+        
+        return new ProfileInfoDto
+        {
+            ProfileUuid = userUuid,
+            Username = username
+        };
+    }
 
-    public async Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken, string message="User not found")
+    public async Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken, string errorMessage="User not found")
     {
         var userExists = await _dbContext.Accounts.AsNoTracking()
             .AnyAsync(a => a.Uuid.Equals(userUuid), cancellationToken);
         
         if (!userExists)
         {
-            throw new NotFoundException(message);
+            throw new NotFoundException(errorMessage);
         }
     }
 }

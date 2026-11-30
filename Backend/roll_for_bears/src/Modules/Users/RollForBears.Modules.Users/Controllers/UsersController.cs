@@ -88,7 +88,16 @@ public sealed class UsersController : ControllerBase
         return NoContent();
     }
 
-    
+    [HttpGet("{userUuid}")]
+    public async Task<IActionResult> GetUserProfileInfo([FromRoute] string userUuid,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        GetUuidIfLoggedIn();
+        if (!Guid.TryParse(userUuid, out var targetUserUuid)) return BadRequest("Invalid user identifier");
+        var result = await _usersApi.GetProfileInfoAsync(targetUserUuid, cancellationToken);
+        return Ok(result);
+    }
     
     private void AddRefreshTokenCookie(string token)
     {

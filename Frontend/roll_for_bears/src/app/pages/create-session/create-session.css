@@ -8,6 +8,12 @@
   min-height: calc(100vh - 6vh);
 }
 
+.create-session-title {
+  color: var(--rfb-primary-text);
+  margin: 0;
+  font-size: 3vw;
+}
+
 .session-form {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -83,7 +89,8 @@
   outline-offset: 2px;
 }
 
-.session-tagline-container label {
+.session-tagline-container label,
+.session-name-container label {
   font-size: 14px;
   font-weight: 500;
 }
@@ -176,6 +183,8 @@
 }
 
 .session-field input,
+.session-field select,
+.game-system-choice-navigate,
 .session-description {
   width: 100%;
   min-width: 0;
@@ -187,18 +196,26 @@
   font-size: 16px;
 }
 
+.session-field select {
+  -webkit-appearance: none;
+
+}
+
 .session-field input::placeholder,
 .session-description::placeholder {
   color: var(--rfb-secondary-text);
 }
 
 .session-field input:focus,
+.session-field select:focus,
+.game-system-choice-navigate,
 .session-description:focus {
   outline: 2px solid var(--rfb-purple-soft-text);
   outline-offset: 2px;
 }
 
-.session-field input[type="date"] {
+.session-field input[type="date"],
+.session-field select {
   color-scheme: dark;
 }
 
@@ -234,9 +251,8 @@
 
 .session-field-players-limit {
   display: grid;
-  grid-template-columns: max-content minmax(0, 90px) auto minmax(0, 90px);
-  align-items: center;
-  justify-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
   gap: 10px;
 }
 
@@ -472,4 +488,54 @@
   .session-top-row {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+.game-system-choice-navigate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: inherit;
+  text-align: left;
+}
+
+.session-details-section,
+.session-schedule-section {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.session-details-section h2,
+.session-schedule-section h2{
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.session-schedule-section {
+  border-top: 1px solid var(--rfb-border-grey);
+  padding-top: 16px;
+}
+
+.session-game-row,
+.session-schedule-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: end;
+  gap: 16px;
+}
+
+/*nie dziala 'sad' */
+@media (max-width: 480px) {
+  .session-top-row,
+  .session-game-row,
+  .session-schedule-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+
+.session-name-helper {
+  position: relative;
+  display: grid;
 }

@@ -4,6 +4,15 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { SessionPlayerDto, SessionRole } from '../../shared/dtos/session-player.dto';
 import { Router } from '@angular/router';
 import { SessionService } from '../../Services/SessionsService';
+import { Location } from '@angular/common';
+
+type CreateSessionReturnState = {
+  currentForm?: {
+    form: ReturnType<CreateSession['sessionForm']['getRawValue']>;
+    players: SessionPlayerDto[];
+  };
+  gameSystemLabel?: string;
+};
 
 @Component({
   imports: [NavBar, ReactiveFormsModule],
@@ -13,6 +22,7 @@ import { SessionService } from '../../Services/SessionsService';
 })
 export class CreateSession {
   public readonly _sessionService = inject(SessionService);
+  private readonly location = inject(Location);
   gameModes = [
     'Campaign',
     'One-shot'
@@ -128,5 +138,31 @@ export class CreateSession {
     })
   }
 
+  protected openGameSystemChoice(): void {
+    const sessionDraft = {
+      form: this.sessionForm.getRawValue(),
+      players: this.players
+    };
+
+    void this.router.navigate(['/create-session', 'game-system'], {
+      state: {
+        currentForm: sessionDraft || null
+      }
+    });
+  }
+
+  ngOnInit() {
+    const state = this.location.getState() as CreateSessionReturnState;
+    const draft = state?.currentForm;
+
+    if (draft) {
+      this.sessionForm.patchValue(draft.form);
+      this.players = draft.players;
+    }
+
+    if (state?.gameSystemLabel) {
+      this.sessionForm.controls.game_system.setValue(state.gameSystemLabel);
+    }
+  }
 
 }

@@ -25,9 +25,14 @@ export class ChooseGameSystem {
   }
 
   protected returnToForm(): void {
-    this.router.navigate(['/create-session'], {
+    const system = this.gameSystems.find(
+      (system) => system.systemKey === this.selectedGameSystem );
+
+    const stateForm = this.location.getState() as { currentForm?: unknown }
+    void this.router.navigate(['/create-session'], {
       state: {
-        gameSystemKey: this.selectedGameSystem || null,
+        currentForm: stateForm?.currentForm,
+        gameSystemLabel: system?.label ?? null,
       }
     });
   }

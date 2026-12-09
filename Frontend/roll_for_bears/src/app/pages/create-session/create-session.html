@@ -1,165 +1,173 @@
-<!--TODO dodac @for w zaleznosci jak bedzie otrzymywane gamemode z backendu-->
 <app-nav-bar></app-nav-bar>
 
 <main class="create-session-page">
   <div class="create-session-side-space" aria-hidden="true"></div>
-
   <form class="session-form" [formGroup]="sessionForm" (ngSubmit)="onSubmit()">
 
-    <div class="session-form-left">
+    <h1 class="create-session-title">Create Session</h1>
 
-      <div class="session-top-row">
-        <div class="session-name-container">
+    <div class="session-form-left">
+      <section class="session-details-section">
+        <h2>Session details</h2>
+
+        <div class="session-top-row">
+          <div class="session-name-container">
+            <label class="session-name" for="session-name">Session name</label>
+
+            <div class="session-name-helper">
+              <input
+                id="session-name"
+                class="session-name-input"
+                type="text"
+                formControlName="session_name"
+                placeholder="Session name"
+              >
+
+              <button
+                class="session-edit-name-button"
+                type="button"
+                aria-label="Edit session name"
+              >
+                <span aria-hidden="true"></span>
+              </button>
+            </div>
+
+          </div>
+
+          <div class="session-tagline-container">
+            <label for="session-tagline">
+              Short tagline
+            </label>
+
+            <input
+              class="session-tagline-input"
+              id="session-tagline"
+              type="text"
+              formControlName="session_tagline"
+              placeholder="Short tagline"
+            >
+          </div>
+        </div>
+
+        <div class="session-game-row">
+          <div class="session-field">
+            <label for="game-system">
+              Game system:
+            </label>
+
+            <button
+              id="game-system"
+              class="game-system-choice-navigate"
+              type="button"
+              (click)="openGameSystemChoice()"
+            >
+        <span id="game-system-value">
+          {{ sessionForm.controls.game_system.value || 'Choose a game system' }}
+        </span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </div>
+
+          <div class="session-field">
+            <label for="session-type">Session type</label>
+
+            <select id="session-type" formControlName="game_type">
+              <option value="" disabled>Choose a session type</option>
+
+              @for (gameMode of gameModes; track gameMode) {
+                <option [value]="gameMode">{{ gameMode }}</option>
+              }
+            </select>
+          </div>
+        </div>
+
+        <div class="session-description-container">
+          <label for="session-description">
+            Description:
+          </label>
+
+          <textarea
+            id="session-description"
+            class="session-description"
+            formControlName="description"
+            placeholder="Description"
+          ></textarea>
+        </div>
+
+        <div class="generate-notes-container">
           <input
-            id="session-name"
-            class="session-name-input"
-            type="text"
-            formControlName="session_name"
-            placeholder="Session name"
+            id="generate-notes"
+            class="generate-notes"
+            type="checkbox"
+            formControlName="generate_notes"
           >
 
+          <label for="generate-notes">
+            Generate notes
+          </label>
+
           <button
-            class="session-edit-name-button"
+            class="generate-notes-info-button"
             type="button"
-            aria-label="Edit session name"
+            aria-label="Generate notes information"
           >
             <span aria-hidden="true"></span>
           </button>
         </div>
+      </section>
 
-        <div class="session-tagline-container">
-          <label for="session-tagline">
-            Short tagline
-          </label>
 
-          <input
-            class="session-tagline-input"
-            id="session-tagline"
-            type="text"
-            formControlName="session_tagline"
-            placeholder="Short tagline"
-          >
-        </div>
-      </div>
 
-      <div class="generate-notes-container">
-        <input
-          id="generate-notes"
-          class="generate-notes"
-          type="checkbox"
-          formControlName="generate_notes"
-        >
+      <section class="session-schedule-section">
+        <h2>Session schedule</h2>
 
-        <label for="generate-notes">
-          Generate notes
-        </label>
-
-        <button
-          class="generate-notes-info-button"
-          type="button"
-          aria-label="Generate notes information"
-        >
-          <span aria-hidden="true"></span>
-        </button>
-      </div>
-
-      <div class="session-field">
-        <label for="game-system">
-          Game system:
-        </label>
-
-        <input
-          formControlName="game_system"
-          id="game-system"
-          placeholder="Game system"
-          type="text"
-        >
-      </div>
-
-      <div class="game-mode">
-
-        @for (game_mode of gameModes; track game_mode; let i = $index){
-          <div class="game-mode-option">
-
-            <input type="radio" [id]="'game-mode-' + i" formControlName="game_type" [value]="game_mode">
-
-            <label [for]="'game-mode-' + i">
-              {{ game_mode }}
+        <div class="session-schedule-row">
+          <div class="session-field">
+            <label for="language">
+              Language:
             </label>
+
+            <input
+              id="language"
+              formControlName="language"
+              type="text"
+              placeholder="Language"
+            >
           </div>
 
-        }
+          <div class="session-field">
+            <label for="session-date">
+              Session date (optional):
+            </label>
 
-      </div>
+            <input
+              formControlName="session_date"
+              id="session-date"
+              type="date"
+            >
+          </div>
+        </div>
 
-      <div class="session-field">
-        <label for="language">
-          Language:
-        </label>
+        <div class="session-field-players-limit">
+          <div class="session-field">
+            <label for="min-players">Min players</label>
+            <input id="min-players" type="number" formControlName="min_players" min="1" placeholder="min">
+          </div>
 
-        <input
-          id="language"
-          formControlName="language"
-          type="text"
-          placeholder="Language"
-        >
-      </div>
+          <div class="session-field">
+            <label for="max-players">Max players</label>
+            <input id="max-players" type="number" formControlName="max_players" min="1" placeholder="max">
+          </div>
+        </div>
+      </section>
 
-      <div class="session-field">
-        <label for="session-date">
-          Session date (optional):
-        </label>
-
-        <input
-          formControlName="session_date"
-          id="session-date"
-          type="date"
-        >
-      </div>
-
-      <div class="session-field-players-limit">
-        <label>
-          Min/max players:
-        </label>
-
-        <input
-          class="players-limit-input"
-          type="number"
-          formControlName="min_players"
-          min="1"
-          placeholder="Min"
-        >
-
-        <span>/</span>
-
-        <input
-          class="players-limit-input"
-          type="number"
-          formControlName="max_players"
-          min="1"
-          placeholder="Max"
-        >
-      </div>
-
-      <div class="session-description-container">
-        <label for="session-description">
-          Description:
-        </label>
-
-        <textarea
-          id="session-description"
-          class="session-description"
-          formControlName="description"
-          placeholder="Description"
-        ></textarea>
-      </div>
     </div>
 
 
     <div class="session-form-right">
       <div class="session-players-header">
         <h2>
-          Current players: {{ players.length }} /...
+          Current players: {{ players.length }} / {{ sessionForm.controls.max_players.value ?? '...' }}
         </h2>
 
         <button type="button" class="requests-button">

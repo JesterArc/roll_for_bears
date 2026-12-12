@@ -16,6 +16,7 @@
 
             <div class="session-name-helper">
               <input
+                #sessionNameInput
                 id="session-name"
                 class="session-name-input"
                 type="text"
@@ -27,6 +28,7 @@
                 class="session-edit-name-button"
                 type="button"
                 aria-label="Edit session name"
+                (click)="editSessionName(sessionNameInput)"
               >
                 <span aria-hidden="true"></span>
               </button>
@@ -227,7 +229,7 @@
       </div>
     </div>
 
-    <button type="submit" class="create-session-submit">
+    <button type="submit" class="create-session-submit" [disabled]="isSubmitting">
       Create Session
     </button>
   </form>

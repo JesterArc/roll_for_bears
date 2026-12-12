@@ -1,10 +1,11 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SessionPlayerDto, SessionRole } from '../../shared/dtos/session-player.dto';
 import { Router } from '@angular/router';
-import { SessionService } from '../../Services/SessionsService';
+import { SessionsService } from '../../Services/SessionsService';
 import { Location } from '@angular/common';
+import { SessionCreateRequestDto } from '../../shared/dtos/SessionCreateRequestDDto';
 
 type CreateSessionReturnState = {
   currentForm?: {
@@ -21,8 +22,10 @@ type CreateSessionReturnState = {
   templateUrl: './create-session.html',
 })
 export class CreateSession {
-  public readonly _sessionService = inject(SessionService);
+  public readonly _sessionService = inject(SessionsService);
   private readonly location = inject(Location);
+  protected isSubmitting = false;
+  private readonly cdr = inject(ChangeDetectorRef);
   gameModes = [
     'Campaign',
     'One-shot'
@@ -98,41 +101,46 @@ export class CreateSession {
   }
 
   onSubmit() {
+    if (this.isSubmitting) {
+      return;
+    }
+
     if (this.sessionForm.invalid) {
       this.sessionForm.markAllAsTouched();
       return;
     }
 
     const values = this.sessionForm.getRawValue();
-    const formData = new FormData();
+    const owner = this.players.find(player => player.is_owner);
 
-    formData.append("Name", values.session_name);
-    formData.append("Tagline", values.session_tagline);
-    formData.append("IsGeneratingNotes", String(values.generate_notes))
-    formData.append("GameSystem", values.game_system);
-    formData.append("GameType", values.game_type === "Campaign" ? "Campaign" : "Oneshot");
-    formData.append("MinimalPlayers", String(values.min_players));
-    formData.append("MaximalPlayers", String(values.max_players));
-    formData.append("GameLanguage", values.language);
-    formData.append("GameDescription", String(values.description) ?? "");
-
-    if (values.session_date) {
-      formData.append("NextSessionDate", `${values.session_date} 19:00:00+1`);
-    }
-
-    var owner = this.players.find(player => player.is_owner);
-
-    if (!owner) {
+    if (!owner || values.min_players === null || values.max_players === null) {
       return;
     }
 
-    formData.append("PlayerRole", owner.role === "GM" ? "Gamemaster" : "Player");
+    const request: SessionCreateRequestDto = {
+      name: values.session_name,
+      tagline: values.session_tagline,
+      isGeneratingNotes: values.generate_notes,
+      gameSystem: values.game_system,
+      gameType: values.game_type === 'Campaign' ? 'Campaign' : 'Oneshot',
+      minimalPlayers: values.min_players,
+      maximalPlayers: values.max_players,
+      gameLanguage: values.language,
+      gameDescription: values.description ?? '',
+      nextSessionDate: null,
+      playerRole: owner.role === 'GM' ? 'Gamemaster' : 'Player',
+    };
 
-    this._sessionService.createSession(formData).subscribe({
+
+    this.isSubmitting = true;
+
+    this._sessionService.createSession(request).subscribe({
       next: (sessionUuid) => {
-        this.router.navigate(['/sessions-details', sessionUuid]);
+        this.router.navigate(['/session-details', sessionUuid]);
       },
       error: (error) => {
+        this.isSubmitting = false;
+        this.cdr.markForCheck();
         console.log("nie udało sie utworzyć sesji: ", error);
       }
     })
@@ -165,4 +173,8 @@ export class CreateSession {
     }
   }
 
+  editSessionName(input: HTMLInputElement) {
+    input.focus();
+    input.select();
+  }
 }

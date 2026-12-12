@@ -1,9 +1,11 @@
-import { Component, ElementRef, ViewChild } from '@angular/core';
+import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
 import { SessionDto } from '../../shared/dtos/sessoion.dto';
 import { Router } from '@angular/router';
 import { SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionInfo } from '../../shared/session-info/session-info';
+import { SessionsService } from '../../Services/SessionsService';
+import { ChangeDetectorRef } from '@angular/core';
 
 @Component({
   imports: [NavBar, SessionInfo],
@@ -12,36 +14,18 @@ import { SessionInfo } from '../../shared/session-info/session-info';
   templateUrl: './sessions.html',
 })
 export class Sessions {
+  private readonly cdr = inject(ChangeDetectorRef);
+
   selectedSession: SessionDto | null = null;
 
   @ViewChild('sessionDialog')
   sessionDialog!: ElementRef<HTMLDialogElement>;
 
-  recomendations: SessionDto[] = [
-    {
-      id: '1',
-      name: 'Sesja1',
-      gameMode: 'Campaign',
-      description: 'D&D and Chill',
-      playerSlots: '6/10',
-      language: 'English',
-      date: '20.04.2026',
-    },
-  ];
+  recomendations: SessionDto[] = [];
 
-  otherSessions: SessionDto[] = [
-    {
-      id: '2',
-      name: 'Sesja2',
-      gameMode: 'Campaign',
-      description: 'D&D and hardcore roleplay',
-      playerSlots: '7/10',
-      language: 'English',
-      date: '01.01.2027',
-    },
-  ];
+  otherSessions: SessionDto[] = [];
 
-  constructor(private router: Router) {}
+  constructor(private router: Router, private _sessionsService: SessionsService) { }
 
   sendRequest(role: SessionRole): void {
     if (!this.selectedSession) {
@@ -70,5 +54,29 @@ export class Sessions {
 
   goToCreateSession(): void {
     this.router.navigate(['/create-session']);
+  }
+
+  loadPage(page: number): void {
+    this._sessionsService.getSessions(page,10).subscribe({
+      next: sessions => {
+        const list = sessions.map(session => ({
+          id: session.uuid,
+          name: session.name,
+          gameMode: session.gameType,
+          description: session.tagline ?? '',
+          playerSlots: `${session.numberOfPlayers}/${session.maximalPlayers}`,
+          language: session.gameLanguage,
+          date: session.nextSessionDate ?? '-',
+          gameSystem: session.gameSystem
+        }));
+
+        this.otherSessions = list;
+        this.cdr.markForCheck();
+      },
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadPage(1)
   }
 }

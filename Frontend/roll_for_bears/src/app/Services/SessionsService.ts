@@ -1,15 +1,23 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { SessionInfoListViewDto } from '../shared/dtos/SessionInfoListViewDto';
+import { SessionCreateRequestDto } from '../shared/dtos/SessionCreateRequestDDto';
 
 @Injectable({
   providedIn: 'root'
 })
-export class SessionService {
+export class SessionsService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = 'http://localhost:5204/api/sessions';
 
-  createSession(formData: FormData): Observable<string> {
-    return this.http.post<string>(this.apiUrl, formData);
+  createSession(request: SessionCreateRequestDto): Observable<string> {
+    return this.http.post<string>(this.apiUrl, request);
+  }
+
+  getSessions(page = 1, pageSize = 10) {
+    return this.http.get<SessionInfoListViewDto[]>(this.apiUrl, {
+      params: { page: page, pageSize: pageSize }
+    });
   }
 }

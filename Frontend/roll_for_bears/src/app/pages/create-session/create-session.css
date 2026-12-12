@@ -208,7 +208,7 @@
 
 .session-field input:focus,
 .session-field select:focus,
-.game-system-choice-navigate,
+.game-system-choice-navigate:focus,
 .session-description:focus {
   outline: 2px solid var(--rfb-purple-soft-text);
   outline-offset: 2px;

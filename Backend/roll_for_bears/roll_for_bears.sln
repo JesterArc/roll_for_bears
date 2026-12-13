@@ -20,6 +20,12 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.RpgCon
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.RpgContent.Contracts", "src\Modules\RpgContent\RollForBears.Modules.RpgContent.Contracts\RollForBears.Modules.RpgContent.Contracts.csproj", "{0619433C-C5A0-465E-8A64-3620374C56EF}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Social_Module", "src\Modules\Social_Module\RollForBears.Modules.Social_Module\RollForBears.Modules.Social_Module.csproj", "{2A6D7630-FBFD-49DE-ABEE-01216A67A3EF}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Social_Module.Contracts", "src\Modules\Social_Module\RollForBears.Modules.Social_Module.Contracts\RollForBears.Modules.Social_Module.Contracts.csproj", "{01509EAC-E52D-4785-88FC-4522EDB7EAC0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Social_Module.Tests", "src\Modules\Social_Module\RollForBears.Modules.Social_Module.Tests\RollForBears.Modules.Social_Module.Tests.csproj", "{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -66,5 +72,17 @@ Global
 		{0619433C-C5A0-465E-8A64-3620374C56EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0619433C-C5A0-465E-8A64-3620374C56EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0619433C-C5A0-465E-8A64-3620374C56EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2A6D7630-FBFD-49DE-ABEE-01216A67A3EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2A6D7630-FBFD-49DE-ABEE-01216A67A3EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2A6D7630-FBFD-49DE-ABEE-01216A67A3EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2A6D7630-FBFD-49DE-ABEE-01216A67A3EF}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01509EAC-E52D-4785-88FC-4522EDB7EAC0}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01509EAC-E52D-4785-88FC-4522EDB7EAC0}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01509EAC-E52D-4785-88FC-4522EDB7EAC0}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01509EAC-E52D-4785-88FC-4522EDB7EAC0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

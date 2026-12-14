@@ -2,7 +2,7 @@ import { Component } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
 import { Location } from '@angular/common';
 import { SessionInfo } from '../../shared/session-info/session-info';
-import { SessionDto } from '../../shared/dtos/sessoion.dto';
+import { SessionDto } from '../../shared/dtos/SessionDto';
 import { SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionPlayer } from './session-player/session-player';
 import { SessionReviewDto } from '../../shared/dtos/session-review.dto';

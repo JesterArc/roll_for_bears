@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { SessionsService } from '../../Services/SessionsService';
 import { Location } from '@angular/common';
 import { SessionCreateRequestDto } from '../../shared/dtos/SessionCreateRequestDDto';
+import { AuthenticationService } from '../../Services/AuthenticationService';
 
 type CreateSessionReturnState = {
   currentForm?: {
@@ -22,7 +23,8 @@ type CreateSessionReturnState = {
   templateUrl: './create-session.html',
 })
 export class CreateSession {
-  public readonly _sessionService = inject(SessionsService);
+  private readonly _authenticationService = inject(AuthenticationService);
+  private readonly _sessionService = inject(SessionsService);
   private readonly location = inject(Location);
   protected isSubmitting = false;
   private readonly cdr = inject(ChangeDetectorRef);
@@ -31,14 +33,7 @@ export class CreateSession {
     'One-shot'
   ];
 
-  players: SessionPlayerDto [] = [
-    {
-      id: '1',
-      name: 'RealUser123',
-      role: 'GM',
-      is_owner: true
-    }
-  ]
+  players: SessionPlayerDto [] = []
 
   sessionForm = new FormGroup({
     session_name: new FormControl ('', {
@@ -165,11 +160,23 @@ export class CreateSession {
 
     if (draft) {
       this.sessionForm.patchValue(draft.form);
-      this.players = draft.players;
     }
 
     if (state?.gameSystemLabel) {
       this.sessionForm.controls.game_system.setValue(state.gameSystemLabel);
+    }
+
+    const user = this._authenticationService.getCurrentUser();
+
+    if (user) {
+      const savedRole = draft?.players.find(player => player.id === user.uuid)?.role;
+
+      this.players = [{
+        id: user.uuid,
+        name: user.username,
+        role: savedRole ?? 'GM',
+        is_owner: true,
+      }];
     }
   }
 

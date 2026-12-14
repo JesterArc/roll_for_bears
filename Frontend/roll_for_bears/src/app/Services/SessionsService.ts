@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { SessionInfoListViewDto } from '../shared/dtos/SessionInfoListViewDto';
 import { SessionCreateRequestDto } from '../shared/dtos/SessionCreateRequestDDto';
+import { SessionInfo } from '../shared/session-info/session-info';
+import { SessionInfoSpecificDto } from '../shared/dtos/SessionInfoSpecificDto';
 
 @Injectable({
   providedIn: 'root'
@@ -19,5 +21,9 @@ export class SessionsService {
     return this.http.get<SessionInfoListViewDto[]>(this.apiUrl, {
       params: { page: page, pageSize: pageSize }
     });
+  }
+
+  getUserSessions(userUuid: string) {
+    return this.http.get<SessionInfoSpecificDto[]>(`${this.apiUrl}/user/${userUuid}`)
   }
 }

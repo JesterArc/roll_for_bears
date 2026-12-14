@@ -33,4 +33,5 @@ public interface ISessionsApi
     Task DeleteSessionAsync(Guid sessionUuid, Guid userUuid, CancellationToken cancellationToken);
     Task<Guid> AddJoinRequestToSessionAsync(Guid sessionUuid, SessionJoinRequestRoleDto request, Guid userUuid, CancellationToken cancellationToken);
     Task<Guid> RemoveJoinRequestFromSessionAsync(SessionJoinRequestRemoveDto request, Guid userUuid, CancellationToken cancellationToken);
+    Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, CancellationToken cancellationToken);
 }

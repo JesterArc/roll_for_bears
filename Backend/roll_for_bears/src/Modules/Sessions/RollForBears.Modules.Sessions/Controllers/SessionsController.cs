@@ -5,6 +5,7 @@ using RollForBears.Modules.Sessions.Contracts.Api;
 using RollForBears.Modules.Sessions.Contracts.DTOs;
 
 using Microsoft.AspNetCore.Http;
+using RollForBears.Modules.Shared_Kernel.Exceptions;
 using UnauthorizedAccessException = RollForBears.Modules.Shared_Kernel.Exceptions.UnauthorizedAccessException;
 
 namespace RollForBears.Modules.Sessions.Controllers;
@@ -43,6 +44,21 @@ public sealed class SessionsController : ControllerBase
         if (!Guid.TryParse(sessionId, out var sessionUuid)) return BadRequest("Invalid session identifier");
         var session = await _sessionsApi.GetSpecificSessionInfoAsync(sessionUuid, cancellationToken);
         return Ok(session);
+    }
+
+    [HttpGet("user/{userUuid}")]
+    public async Task<IActionResult> GetUserSessionsAsync([FromRoute] Guid userUuid,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var currentLoggedUser = GetUuidIfLoggedIn();
+        if (userUuid != currentLoggedUser)
+        {
+            throw new AccessForbiddenException("You can only view your sessions");
+        }
+        
+        var sessions = await _sessionsApi.GetUserSessionsAsync(currentLoggedUser, cancellationToken);
+        return Ok(sessions);
     }
     
     [HttpPost("filtered")]

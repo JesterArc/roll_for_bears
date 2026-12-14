@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { SessionDto } from '../dtos/sessoion.dto';
+import { SessionDto } from '../dtos/SessionDto';
 import { SessionRole } from '../dtos/session-player.dto';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 

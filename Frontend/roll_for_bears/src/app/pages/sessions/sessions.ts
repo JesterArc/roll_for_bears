@@ -1,6 +1,6 @@
 import { Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
-import { SessionDto } from '../../shared/dtos/sessoion.dto';
+import { SessionDto } from '../../shared/dtos/SessionDto';
 import { Router } from '@angular/router';
 import { SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionInfo } from '../../shared/session-info/session-info';

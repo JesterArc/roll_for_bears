@@ -427,4 +427,46 @@ public class SessionsService : ISessionsApi
         await _dbContext.SaveChangesAsync(cancellationToken);
         return request.SessionId;
     }
+
+    public async Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, CancellationToken cancellationToken)
+    {
+        var sessions = await _dbContext.Sessions
+            .AsNoTracking()
+            .Where(session => session.Players.Any(player => player.AccountId == userUuid))
+            .OrderBy(session => session.CreatedAt)
+            .ToListAsync(cancellationToken);
+        
+        var result = new List<SessionInfoSpecificDto>(sessions.Count);
+
+        foreach (var session in sessions)
+        {
+            var dto = new SessionInfoSpecificDto
+            {
+                Uuid = session.Uuid,
+                Name = session.Name,
+                Tagline = session.Tagline,
+                IsGeneratingNotes = session.IsGeneratingNotes,
+                GameSystem = session.GameSystem,
+                GameType = session.GameType.ToString(),
+                MinimalPlayers = session.MinimalPlayers,
+                MaximalPlayers = session.MaximalPlayers,
+                GameLanguage = session.GameLanguage,
+                NextSessionDate = session.NextSessionDate,
+                SessionDescription = session.SessionDescription ?? string.Empty,
+                CreatedAt = session.CreatedAt,
+                LastUpdatedAt = session.LastUpdatedAt
+            };
+            
+            dto.OwnerUsername = await _userApi.GetPlayerUsernameAsync(session.OwnerUuid, cancellationToken) ?? "";
+            dto.Players = await GetSessionPlayerListAsync(session.Uuid, cancellationToken);
+
+            if (session.OwnerUuid == userUuid)
+            {
+                dto.JoinRequests = await GetSessionJoinRequestListAsync(session.Uuid, cancellationToken);
+            }
+            
+            result.Add(dto);
+        }
+        return result;
+    }
 }

@@ -2,7 +2,7 @@
 
 <main class="your-sessions-page">
   <button class="go-back-button" type="button" (click)="goBack()">
-    ←
+    <span>←</span>
   </button>
 
   <div class="sessions-part">
@@ -28,12 +28,16 @@
           </button>
         </div>
       } @empty {
-        <div class="sessions-list-empty">
-          <h3>You haven't participated in any session yet!</h3>
-          <button class="find-first-session" type="button">
-            Find session
-          </button>
-        </div>
+        @if (loading){
+          <p>Loading sessions…</p>
+        } @else {
+          <div class="sessions-list-empty">
+            <h3>You haven't participated in any session yet!</h3>
+            <button class="find-first-session" type="button">
+              Find session
+            </button>
+          </div>
+        }
       }
     </div>
   </div>

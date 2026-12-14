@@ -36,9 +36,7 @@ export class Login {
       password
     }).subscribe({
       next: (result) => {
-        this._authenticationService.setAccessToken(
-          result.accessToken
-        );
+        this._authenticationService.setSession(result);
 
         this._router.navigate(['/home']);
       },

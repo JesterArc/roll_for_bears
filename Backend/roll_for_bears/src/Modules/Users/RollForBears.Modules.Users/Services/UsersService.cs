@@ -12,14 +12,11 @@ namespace RollForBears.Modules.Users.Services;
 internal sealed class UsersService : IUsersApi
 {
     private readonly UsersDbContext _dbContext;
-    
     private readonly PasswordHasher _passwordHasher;
-    
     private readonly JwtTokenGenerator _jwtTokenGenerator;
-    
     private readonly RefreshTokenGenerator _refreshTokenGenerator;
 
-    public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator, 
+    public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator,
         RefreshTokenGenerator refreshTokenGenerator)
     {
         _dbContext = dbContext;
@@ -36,7 +33,7 @@ internal sealed class UsersService : IUsersApi
         {
             throw new InvalidOperationException("Email already exists");
         }
-        
+
         var usernameExist = await _dbContext.Accounts.AnyAsync(a => a.Username == request.Username, cancellationToken);
 
         if (usernameExist)
@@ -56,7 +53,7 @@ internal sealed class UsersService : IUsersApi
             Status = AccountStatus.Pending,
             Username = request.Username
         };
-        
+
         await _dbContext.Accounts.AddAsync(account, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
@@ -70,26 +67,26 @@ internal sealed class UsersService : IUsersApi
             return null;
 
         var passwordCorrect = _passwordHasher.Verify(request.Password, account.HashWord);
-        
+
         if (!passwordCorrect)
             return null;
-        
+
         var jwtToken = _jwtTokenGenerator.Generate(account.Uuid, account.Username!);
 
         var refreshToken = _refreshTokenGenerator.Generate();
-        
+
         await AddRefreshTokenToDb(refreshToken, account.Uuid, cancellationToken);
-        
+
         return new LoginResultDto(account.Uuid, account.Username!, jwtToken, refreshToken);
     }
 
     public async Task<LoginResultDto?> RefreshTokenAsync(string tokenRequest, CancellationToken cancellationToken)
     {
         var hash = _refreshTokenGenerator.Hash(tokenRequest);
-        
+
         var refreshToken = await _dbContext.RefreshTokens.Include(rt => rt.Account)
             .SingleOrDefaultAsync(rt => rt.TokenHash == hash, cancellationToken);
-        
+
         var currentTime = DateTime.UtcNow;
         if (refreshToken == null)
         {
@@ -106,7 +103,7 @@ internal sealed class UsersService : IUsersApi
             {
                 token.RevokedAt = currentTime;
             }
-            
+
             await _dbContext.SaveChangesAsync(cancellationToken);
 
             return null;
@@ -116,8 +113,9 @@ internal sealed class UsersService : IUsersApi
         {
             return null;
         }
+
         currentTime = DateTime.UtcNow;
-        
+
         var newJwtToken = _jwtTokenGenerator.Generate(refreshToken.AccountId, refreshToken.Account.Username!);
         var newRefreshToken = _refreshTokenGenerator.Generate();
         var newRTHash = _refreshTokenGenerator.Hash(newRefreshToken);
@@ -133,27 +131,27 @@ internal sealed class UsersService : IUsersApi
             ReplacedByToken = null,
             FamilyId = refreshToken.FamilyId
         };
-        
+
         refreshToken.RevokedAt = currentTime;
         refreshToken.ReplacedByTokenId = refreshTokenRecord.Uuid;
-        
+
         await _dbContext.RefreshTokens.AddAsync(refreshTokenRecord, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
-        
+
         var newLoginDto = new LoginResultDto(refreshToken.AccountId, refreshToken.Account.Username!,
             newJwtToken, newRefreshToken);
-        
+
         return newLoginDto;
     }
 
     public async Task LogoutAsync(string tokenRequest, CancellationToken cancellationToken)
     {
         var tokenHash = _refreshTokenGenerator.Hash(tokenRequest);
-        
+
         var familyUuid = await _dbContext.RefreshTokens
             .Where(rt => rt.TokenHash == tokenHash)
             .Select(rt => rt.FamilyId).FirstOrDefaultAsync(cancellationToken);
-        
+
         var refreshToken = await _dbContext.RefreshTokens
             .Where(rt => rt.FamilyId == familyUuid && rt.RevokedAt == null)
             .FirstOrDefaultAsync(cancellationToken);
@@ -162,19 +160,18 @@ internal sealed class UsersService : IUsersApi
         {
             refreshToken.RevokedAt = DateTime.UtcNow;
         }
-        
+
         await _dbContext.SaveChangesAsync(cancellationToken);
-        
     }
 
     public async Task<string?> GetPlayerUsernameAsync(Guid playerUuid, CancellationToken cancellationToken)
     {
-        return await _dbContext.Accounts.AsNoTracking()
-            .Where(a=> a.Uuid == playerUuid).Select(a => a.Username)
-            .FirstOrDefaultAsync(cancellationToken);
+        return await _dbContext.Accounts.AsNoTracking().Where(a => a.Uuid == playerUuid)
+            .Select(a => a.Username).FirstOrDefaultAsync(cancellationToken);
     }
 
-    public async Task<Dictionary<Guid, string>> GetUsernamesAsync(List<Guid> userUuids, CancellationToken cancellationToken)
+    public async Task<Dictionary<Guid, string>> GetUsernamesAsync(List<Guid> userUuids,
+        CancellationToken cancellationToken)
     {
         var accounts = await _dbContext.Accounts.AsNoTracking()
             .Where(a => userUuids.Contains(a.Uuid))
@@ -186,7 +183,7 @@ internal sealed class UsersService : IUsersApi
     {
         var hash = _refreshTokenGenerator.Hash(token);
         var currentTime = DateTime.UtcNow;
-        
+
         var refreshToken = new RefreshToken
         {
             Uuid = Guid.NewGuid(),
@@ -198,30 +195,33 @@ internal sealed class UsersService : IUsersApi
             RevokedAt = null,
             ReplacedByToken = null
         };
-        
+
         await _dbContext.RefreshTokens.AddAsync(refreshToken, cancellationToken);
-        
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
-    
+
     public async Task<ProfileInfoDto> GetProfileInfoAsync(Guid userUuid, CancellationToken cancellationToken)
     {
-        await CheckIfUserExistsAsync(userUuid, cancellationToken);
         var username = await _dbContext.Accounts.AsNoTracking().Where(ac => ac.Uuid == userUuid)
-            .Select(ac => ac.Username!).FirstAsync(cancellationToken);
-        
-        return new ProfileInfoDto
+            .Select(ac => ac.Username).FirstAsync(cancellationToken);
+
+        if (username != null)
         {
-            ProfileUuid = userUuid,
-            Username = username
-        };
+            return new ProfileInfoDto
+            {
+                ProfileUuid = userUuid,
+                Username = username
+            };
+        }
+        throw new NotFoundException("User not found");
     }
 
-    public async Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken, string errorMessage="User not found")
+    public async Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken,
+        string errorMessage = "User not found")
     {
         var userExists = await _dbContext.Accounts.AsNoTracking()
             .AnyAsync(a => a.Uuid.Equals(userUuid), cancellationToken);
-        
+
         if (!userExists)
         {
             throw new NotFoundException(errorMessage);

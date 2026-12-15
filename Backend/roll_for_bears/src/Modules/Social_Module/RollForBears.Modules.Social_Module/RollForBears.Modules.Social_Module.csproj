@@ -7,7 +7,19 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\Shared_Kernel\RollForBears.Modules.Shared_Kernel\RollForBears.Modules.Shared_Kernel.csproj" />
+      <ProjectReference Include="..\..\Users\RollForBears.Modules.Users.Contracts\RollForBears.Modules.Users.Contracts.csproj" />
+      <ProjectReference Include="..\..\Users\RollForBears.Modules.Users\RollForBears.Modules.Users.csproj" />
       <ProjectReference Include="..\RollForBears.Modules.Social_Module.Contracts\RollForBears.Modules.Social_Module.Contracts.csproj" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+    
+    <ItemGroup>
+      <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.18" />
+      <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.18" />
     </ItemGroup>
 
 </Project>

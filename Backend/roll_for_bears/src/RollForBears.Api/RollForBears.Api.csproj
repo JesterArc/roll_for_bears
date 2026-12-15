@@ -12,6 +12,7 @@
         <PackageReference Include="DotNetEnv" Version="3.2.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.17"/>
         <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.18" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.18" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="9.0.18">
           <PrivateAssets>all</PrivateAssets>
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -20,15 +21,11 @@
     </ItemGroup>
 
     <ItemGroup>
-      <Folder Include="VTT\" />
-    </ItemGroup>
-
-    <ItemGroup>
       <ProjectReference Include="..\Modules\RpgContent\RollForBears.Modules.RpgContent.Contracts\RollForBears.Modules.RpgContent.Contracts.csproj" />
       <ProjectReference Include="..\Modules\RpgContent\RollForBears.Modules.RpgContent\RollForBears.Modules.RpgContent.csproj" />
       <ProjectReference Include="..\Modules\Sessions\RollForBears.Modules.Sessions\RollForBears.Modules.Sessions.csproj" />
       <ProjectReference Include="..\Modules\Social_Module\RollForBears.Modules.Social_Module.Contracts\RollForBears.Modules.Social_Module.Contracts.csproj" />
-      <ProjectReference Include="..\Modules\Social_Module\RollForBears.Modules.Social_Module.Tests\RollForBears.Modules.Social_Module.Tests.csproj" />
+      <ProjectReference Include="..\Modules\Social_Module\RollForBears.Modules.Social_Module\RollForBears.Modules.Social_Module.csproj" />
       <ProjectReference Include="..\Modules\Users\RollForBears.Modules.Users\RollForBears.Modules.Users.csproj" />
     </ItemGroup>
 

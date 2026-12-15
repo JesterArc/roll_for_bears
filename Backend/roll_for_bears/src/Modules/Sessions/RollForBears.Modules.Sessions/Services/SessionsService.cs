@@ -22,6 +22,8 @@ public class SessionsService : ISessionsApi
     
     public async Task<Guid> CreateSessionAsync(SessionCreateRequestDto request, Guid ownerUuid, CancellationToken cancellationToken)
     {
+        //TODO: where is the session create request data validation
+        
         var time = DateTime.UtcNow;
         var newSession = new Session
         {
@@ -84,9 +86,8 @@ public class SessionsService : ISessionsApi
             Players = new List<SessionPlayerInfoDto>(),
             JoinRequests = new List<SessionJoinRequestInfoDto>()
         };
-        // TODO: change method of getting session players so that we can get owner username without separate call
-        specificSession.OwnerUsername = await _userApi.GetPlayerUsernameAsync(session.OwnerUuid, cancellationToken) ?? "";
         specificSession.Players = await GetSessionPlayerListAsync(sessionUuid, cancellationToken);
+        specificSession.OwnerUsername = specificSession.Players.First(p => p.UserUuid == session.OwnerUuid).Username;
         specificSession.JoinRequests = await GetSessionJoinRequestListAsync(sessionUuid, cancellationToken);
         return specificSession;
     }
@@ -157,6 +158,7 @@ public class SessionsService : ISessionsApi
             players.Select(p => p.AccountId).ToList(), cancellationToken);
         return players.Select(sp => new SessionPlayerInfoDto
         {
+            UserUuid = sp.AccountId,
             Username = usernames[sp.AccountId],
             Role = sp.Role
         }).ToList();
@@ -168,8 +170,9 @@ public class SessionsService : ISessionsApi
             .ToListAsync(cancellationToken);
         var usernames = await _userApi.GetUsernamesAsync(
             players.Select(p => p.AccountUuid).ToList(), cancellationToken);
-        return players.Select(sp => new SessionJoinRequestInfoDto()
+        return players.Select(sp => new SessionJoinRequestInfoDto
         {
+            UserUuid = sp.AccountUuid,
             Username = usernames[sp.AccountUuid],
             Role = sp.PlayerRole.ToString()
         }).ToList();
@@ -457,9 +460,8 @@ public class SessionsService : ISessionsApi
                 LastUpdatedAt = session.LastUpdatedAt
             };
             
-            dto.OwnerUsername = await _userApi.GetPlayerUsernameAsync(session.OwnerUuid, cancellationToken) ?? "";
             dto.Players = await GetSessionPlayerListAsync(session.Uuid, cancellationToken);
-
+            dto.OwnerUsername = dto.Players.First(p => p.UserUuid == session.OwnerUuid).Username;
             if (session.OwnerUuid == userUuid)
             {
                 dto.JoinRequests = await GetSessionJoinRequestListAsync(session.Uuid, cancellationToken);

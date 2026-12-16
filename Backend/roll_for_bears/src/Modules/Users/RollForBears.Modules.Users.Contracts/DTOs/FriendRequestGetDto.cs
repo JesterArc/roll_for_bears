@@ -4,7 +4,7 @@ using RollForBears.Modules.Shared_Kernel.JsonConverters;
 
 namespace RollForBears.Modules.Users.Contracts.DTOs;
 
-public sealed class FriendRequestDto
+public sealed class FriendRequestGetDto
 {
     [Required]
     [JsonConverter(typeof(CustomJsonGuidConverter))]

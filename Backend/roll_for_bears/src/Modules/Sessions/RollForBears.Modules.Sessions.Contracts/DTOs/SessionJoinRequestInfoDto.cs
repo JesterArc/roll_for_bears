@@ -10,4 +10,5 @@ public sealed class SessionJoinRequestInfoDto
     public string Username { get; set; } = null!;
     [Required]
     public string Role { get; set; } = null!;
+    //TODO: add pfp
 }

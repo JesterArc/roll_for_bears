@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Users.Contracts.Api;
 using RollForBears.Modules.Users.Contracts.DTOs;
@@ -9,7 +10,7 @@ using RollForBears.Modules.Users.Security;
 
 namespace RollForBears.Modules.Users.Services;
 
-internal sealed class UsersService : IUsersApi
+internal sealed class UsersService : ValidatingServiceBase, IUsersApi
 {
     private readonly UsersDbContext _dbContext;
     private readonly PasswordHasher _passwordHasher;

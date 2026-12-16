@@ -4,12 +4,13 @@ using RollForBears.Modules.Sessions.Contracts.DTOs;
 using RollForBears.Modules.Sessions.Contracts.Enums;
 using RollForBears.Modules.Sessions.Database;
 using RollForBears.Modules.Sessions.Models;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Users.Contracts.Api;
 
 namespace RollForBears.Modules.Sessions.Services;
 
-public class SessionsService : ISessionsApi
+public class SessionsService : ValidatingServiceBase, ISessionsApi
 {
     private readonly SessionsDbContext _dbContext;
     private readonly IUsersApi _userApi;

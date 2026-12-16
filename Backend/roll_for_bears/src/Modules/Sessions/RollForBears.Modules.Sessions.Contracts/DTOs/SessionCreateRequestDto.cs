@@ -1,11 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using RollForBears.Modules.Sessions.Contracts.Enums;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.JsonConverters;
 
 namespace RollForBears.Modules.Sessions.Contracts.DTOs;
 
-public sealed class SessionCreateRequestDto
+public sealed class SessionCreateRequestDto : ValidatableDtoBase
 {
     [Required] 
     public string Name { get; set; } = null!;
@@ -30,4 +31,10 @@ public sealed class SessionCreateRequestDto
     [JsonConverter(typeof(JsonStringEnumConverter))]
     [Required] 
     public PlayerRole PlayerRole { get; set; }
+
+    public override (bool, string) IsValidDto()
+    {
+        //TODO: check if next session is in the future, check if minimal players is less than or equal to max
+        throw new NotImplementedException();
+    }
 }

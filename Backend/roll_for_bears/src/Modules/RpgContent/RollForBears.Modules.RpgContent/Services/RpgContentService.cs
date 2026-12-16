@@ -4,10 +4,11 @@ using RollForBears.Modules.RpgContent.Contracts.Api;
 using RollForBears.Modules.RpgContent.Contracts.DTOs;
 using RollForBears.Modules.RpgContent.Database;
 using RollForBears.Modules.RpgContent.Models;
+using RollForBears.Modules.Shared_Kernel;
 
 namespace RollForBears.Modules.RpgContent.Services;
 
-public sealed class RpgContentService : IRpgContentApi
+public sealed class RpgContentService : ValidatingServiceBase, IRpgContentApi
 {
     private readonly RpgContentDbContext _dbContext;
     

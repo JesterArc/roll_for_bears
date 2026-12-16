@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Social_Module.Contracts.Api;
 using RollForBears.Modules.Social_Module.Contracts.DTOs;
@@ -7,7 +8,7 @@ using RollForBears.Modules.Users.Contracts.Api;
 
 namespace RollForBears.Modules.Social_Module.Services;
 
-public class SessionReviewsService : ISessionReviewsApi
+public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
 {
     private readonly ReviewsDbContext _dbContext;
     private readonly IUsersApi _usersApi;

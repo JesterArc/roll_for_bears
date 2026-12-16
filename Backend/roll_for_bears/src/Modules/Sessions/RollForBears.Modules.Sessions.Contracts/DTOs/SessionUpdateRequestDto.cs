@@ -1,11 +1,12 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
 using RollForBears.Modules.Sessions.Contracts.Enums;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.JsonConverters;
 
 namespace RollForBears.Modules.Sessions.Contracts.DTOs;
 
-public sealed class SessionUpdateRequestDto
+public sealed class SessionUpdateRequestDto : ValidatableDtoBase
 {
     [Required]
     public string Name { get; set; } = null!;
@@ -27,4 +28,10 @@ public sealed class SessionUpdateRequestDto
     public string GameDescription { get; set; } = null!;
     [JsonConverter(typeof(CustomJsonDateTimeConverter))]
     public DateTime? NextSessionDate { get; set; }
+
+    public override (bool, string) IsValidDto()
+    {
+        //TODO: check if next session is in the future, check if minimal players is less than or equal to max
+        throw new NotImplementedException();
+    }
 }

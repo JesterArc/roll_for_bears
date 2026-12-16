@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Users.Contracts.Api;
 using RollForBears.Modules.Users.Contracts.DTOs;
@@ -7,7 +8,7 @@ using RollForBears.Modules.Users.Models;
 
 namespace RollForBears.Modules.Users.Services;
 
-public class FriendsService : IFriendsApi
+public class FriendsService : ValidatingServiceBase, IFriendsApi
 {
     private readonly UsersDbContext _dbContext;
     private readonly IUsersApi _userApi;
@@ -84,7 +85,7 @@ public class FriendsService : IFriendsApi
         _dbContext.Friends.Remove(friendRequest);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
-    public async Task<FriendRequestsResultDto> GetFriendRequestsAsync(Guid userUuid, CancellationToken cancellationToken)
+    public async Task<FriendRequestsDto> GetFriendRequestsAsync(Guid userUuid, CancellationToken cancellationToken)
     {
         await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
         
@@ -121,7 +122,7 @@ public class FriendsService : IFriendsApi
             }
         });
 
-        return new FriendRequestsResultDto
+        return new FriendRequestsDto
         {
             IncomingFriendRequests = friendRequestsIncoming,
             OutgoingFriendRequests = friendRequestsOutgoing

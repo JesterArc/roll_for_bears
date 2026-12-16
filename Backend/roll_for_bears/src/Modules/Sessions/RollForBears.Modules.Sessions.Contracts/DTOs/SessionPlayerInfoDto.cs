@@ -4,7 +4,7 @@ using RollForBears.Modules.Sessions.Contracts.Enums;
 
 namespace RollForBears.Modules.Sessions.Contracts.DTOs;
 
-public sealed class SessionPlayerInfoDto
+public sealed record SessionPlayerInfoDto
 {
     [Required]
     public Guid UserUuid { get; set; }

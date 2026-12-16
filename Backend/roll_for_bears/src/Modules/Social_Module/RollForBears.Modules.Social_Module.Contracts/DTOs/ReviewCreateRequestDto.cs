@@ -1,14 +1,16 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using RollForBears.Modules.Shared_Kernel;
+using RollForBears.Modules.Shared_Kernel.JsonConverters;
 
 namespace RollForBears.Modules.Social_Module.Contracts.DTOs;
 
-public class ReviewCreateRequestDto
+public class ReviewCreateRequestDto : ValidatableDtoBase
 {
     [Required]
     public double StarScore { get; set; }
     
-    
-    public virtual (bool, string) IsValidReviewDto()
+    public override (bool, string) IsValidDto()
     {
         if (StarScore % 0.5 != 0 || StarScore < 1 || StarScore > 5)
         {
@@ -26,21 +28,9 @@ public class PlayerReviewCreateRequestDto : ReviewCreateRequestDto
     [MaxLength(30)]
     [Required]
     public string Title { get; set; } = null!;
-    
-    public override (bool, string) IsValidReviewDto()
-    {
-        var baseCheck = base.IsValidReviewDto();
-        
-        if (!baseCheck.Item1)
-        {
-            return baseCheck;
-        }
-        if (string.IsNullOrWhiteSpace(Title))
-        {
-            return (false, "Title is required");
-        }
-        return string.IsNullOrWhiteSpace(ReviewText) ? (false, "ReviewText is required") : (true, "");
-    }
+    [Required]
+    [JsonConverter(typeof(CustomJsonGuidConverter))]
+    public Guid RevieweeUuid { get; set; }
 }
 
 public class SessionReviewCreateRequestDto : ReviewCreateRequestDto

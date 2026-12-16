@@ -237,35 +237,30 @@ public class SessionsService : ISessionsApi
             .Include(s => s.Players)
             .Where(s => s.Uuid == sessionUuid)
             .FirstOrDefaultAsync(cancellationToken);
-
         if (session == null)
         {
             throw new NotFoundException("Session not found");
         }
-
         if (session.OwnerUuid != userUuid)
         {
             throw new AccessForbiddenException("You are not authorized to modify this session");
         }
-
         var player = session.Players.FirstOrDefault(p => p.AccountId == request.AccountUuid);
-
         if (player == null)
         {
             throw new NotFoundException("Player not found");
         }
-        
         if (request.Role == PlayerRole.Gamemaster)
         {
             foreach (var p in session.Players)
             {
                 p.Role = player.AccountId == request.AccountUuid ? PlayerRole.Gamemaster : PlayerRole.Player;
             }
-        } else
+        }
+        else
         {
             player.Role = request.Role;
         }
-
         await _dbContext.SaveChangesAsync(cancellationToken);
         return sessionUuid;
     }
@@ -274,29 +269,23 @@ public class SessionsService : ISessionsApi
     {
         var session = await _dbContext.Sessions.Include(s => s.Players)
             .FirstOrDefaultAsync(s => s.Uuid == request.SessionId, cancellationToken);
-
         if (session == null)
         {
             throw new NotFoundException("Session not found");
         }
-
         if (session.OwnerUuid != userUuid)
         {
             throw new AccessForbiddenException("You are not authorized to modify this session");
         }
-
         var player = session.Players.FirstOrDefault(p => p.AccountId == request.AccountId);
-
         if (player == null)
         {
             return Guid.Empty;
         }
-
         if (player.AccountId == session.OwnerUuid)
         {
             throw new BadRequestException("Session owner cannot be removed");
         }
-        
         _dbContext.SessionPlayers.Remove(player);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return request.SessionId;
@@ -345,17 +334,14 @@ public class SessionsService : ISessionsApi
     {
         var session = await _dbContext.Sessions
             .FirstOrDefaultAsync(s => s.Uuid == sessionUuid, cancellationToken);
-
         if (session == null)
         {
             throw new NotFoundException("Session not found");
         }
-
         if (session.OwnerUuid != userUuid)
         {
             throw new AccessForbiddenException("You are not authorized to modify this session");
         }
-        
         _dbContext.Sessions.Remove(session);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }

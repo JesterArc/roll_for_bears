@@ -1,5 +1,6 @@
 ﻿using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RollForBears.Modules.Social_Module.Contracts.Api;
 using RollForBears.Modules.Social_Module.Contracts.DTOs;
@@ -11,7 +12,7 @@ namespace RollForBears.Modules.Social_Module.Controllers;
 public class PlayerReviewsController : ControllerBase
 {
     private readonly IPlayerReviewsApi _playerReviewsApi;
-
+    //TODO: add profile pictures to reviewDTO
     public PlayerReviewsController(IPlayerReviewsApi playerReviewsApi)
     {
         _playerReviewsApi = playerReviewsApi;
@@ -71,15 +72,37 @@ public class PlayerReviewsController : ControllerBase
         return Ok(specific);
     }
     
-    [HttpPost("{playerId}")]
-    public async Task<IActionResult> PostPlayerReview([FromRoute] string playerId, 
-        [FromBody] PlayerReviewCreateRequestDto request, CancellationToken cancellationToken)
+    [HttpPost]
+    public async Task<IActionResult> CreatePlayerReview([FromBody] PlayerReviewCreateRequestDto request, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var loggedInUser = GetUuidIfLoggedIn();
-        if (!Guid.TryParse(playerId, out var userUuid)) return BadRequest("Invalid user identifier");
-        var createdUuid = await _playerReviewsApi.CreatePlayerReviewAsync(request, loggedInUser, userUuid, cancellationToken);
+        var createdUuid = await _playerReviewsApi.CreatePlayerReviewAsync(loggedInUser, request, cancellationToken);
         return CreatedAtRoute("GetSpecificPlayerReview", new { reviewId = createdUuid.ToString()}, createdUuid);
+    }
+
+    [HttpPut("{reviewId}")]
+    public async Task<IActionResult> UpdatePlayerReview([FromRoute] string reviewId, 
+        [FromBody] PlayerReviewUpdateRequestDto request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var loggedInUser = GetUuidIfLoggedIn();
+        if (!Guid.TryParse(reviewId, out var reviewUuid)) return BadRequest("Invalid review identifier");
+        var updatedReview = await _playerReviewsApi.UpdatePlayerReviewAsync(reviewUuid, loggedInUser, 
+            request, cancellationToken);
+        var uri = new Uri(Url.Link("GetSpecificPlayerReview", new { reviewId = updatedReview.ToString() }) ?? string.Empty);
+        Response.Headers.Append("Location", uri.AbsoluteUri);
+        return Ok(updatedReview);
+    }
+
+    [HttpDelete("{reviewId}")]
+    public async Task<IActionResult> RemovePlayerReview([FromRoute] string reviewId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var loggedInUser = GetUuidIfLoggedIn();
+        if (!Guid.TryParse(reviewId, out var reviewUuid)) return BadRequest("Invalid review identifier");
+        await _playerReviewsApi.DeletePlayerReviewAsync(reviewUuid, loggedInUser, cancellationToken);
+        return NoContent();
     }
     
     private Guid GetUuidIfLoggedIn()

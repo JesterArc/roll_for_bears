@@ -2,7 +2,7 @@
 
 namespace RollForBears.Modules.Social_Module.Contracts.DTOs;
 
-public class ReviewDto
+public record ReviewDto
 {
     [Required]
     public double StarScore { get; set; }
@@ -13,7 +13,7 @@ public class ReviewDto
     //TODO: when cosmetics added, add user pfp here
 }
 
-public class PlayerReviewDto : ReviewDto
+public record PlayerReviewDto : ReviewDto
 {
     [MaxLength(500)]
     [Required]
@@ -28,7 +28,7 @@ public class PlayerReviewDto : ReviewDto
     //TODO: when cosmetics added, add user pfp here
 }
 
-public class SessionReviewDto : ReviewDto
+public record SessionReviewDto : ReviewDto
 {
     [MaxLength(500)]
     [Required]

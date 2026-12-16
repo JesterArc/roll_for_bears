@@ -122,7 +122,7 @@ public sealed class SessionsController : ControllerBase
         var updatedSessionUuid = await _sessionsApi.ChangePlayerRoleAsync(sessionUuid, request, userUuid, cancellationToken);
         var uri = new Uri(Url.Link("GetSession", new { sessionId = updatedSessionUuid.ToString() }) ?? string.Empty);
         Response.Headers.Append("Location", uri.AbsoluteUri);
-        return Ok();
+        return Ok(updatedSessionUuid);
     }
 
     [HttpPut("{sessionId}/info")]
@@ -135,7 +135,7 @@ public sealed class SessionsController : ControllerBase
         var updatedSessionUuid = await _sessionsApi.UpdateSessionInfoAsync(sessionUuid, request, userUuid, cancellationToken);
         var uri = new Uri(Url.Link("GetSession", new { sessionId = updatedSessionUuid.ToString() }) ?? string.Empty);
         Response.Headers.Append("Location", uri.AbsoluteUri);
-        return Ok();
+        return Ok(updatedSessionUuid);
     }
 
     [HttpDelete("{sessionId}/request/{playerId}")]

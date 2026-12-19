@@ -16,14 +16,14 @@
     @for (system of gameSystems; track system.systemKey){
       <label class="game-system-choice">
         <span>
-          {{ system.label }}
+          {{ system.name }}
         </span>
         <input
           type="radio"
           name="game-system"
           [value]="system.systemKey"
-          [checked]="system.systemKey === 'dnd'"
-          (change)="selectGameSystem(system.systemKey)"
+          [checked]="system.systemKey === selectedGameSystem?.systemKey"
+          (change)="selectGameSystem(system)"
         >
       </label>
     }
@@ -35,8 +35,7 @@
     </div>
 
     <p class="game-system-description">
-      A fantasy role-playing game about exploring dangerous places and facing
-      challenges as a party.
+      {{ selectedGameSystem?.description ?? ''}}
     </p>
   </section>
 
@@ -45,6 +44,7 @@
       class="game-system-confirm"
       type="button"
       (click)="returnToForm()"
+      [disabled]="!selectedGameSystem"
     >
       Confirm
     </button>

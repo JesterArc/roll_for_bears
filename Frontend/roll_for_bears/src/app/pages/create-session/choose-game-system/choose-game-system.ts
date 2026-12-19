@@ -1,7 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { NavBar } from '../../../shared/nav-bar/nav-bar';
 import { Location } from '@angular/common';
+import { RpgContentService } from '../../../Services/RpgContentService';
+import { ChooseGameSystemDto } from '../../../shared/dtos/ChooseGameSystemDto';
 
 @Component({
   imports: [NavBar],
@@ -12,32 +14,45 @@ import { Location } from '@angular/common';
 export class ChooseGameSystem {
   private readonly location = inject(Location);
   private readonly router = inject(Router);
+  private readonly _rpgContentService = inject(RpgContentService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
-  protected readonly gameSystems = [
-    { systemKey: 'dnd', label: 'D&D 5e (2024 / 2014)'},
-    { systemKey: 'pathfinder', label: 'Pathfinder 2e' },
-  ]
+  protected gameSystems: ChooseGameSystemDto[] = [];
 
-  protected selectedGameSystem = 'dnd';
+  protected selectedGameSystem: ChooseGameSystemDto | null = null;
 
-  protected selectGameSystem(systemKey: string): void {
-    this.selectedGameSystem = systemKey;
+  protected selectGameSystem(system: ChooseGameSystemDto): void {
+    this.selectedGameSystem = system;
   }
 
   protected returnToForm(): void {
-    const system = this.gameSystems.find(
-      (system) => system.systemKey === this.selectedGameSystem );
+    if (!this.selectedGameSystem) {
+      return;
+    }
 
     const stateForm = this.location.getState() as { currentForm?: unknown }
+
     void this.router.navigate(['/create-session'], {
       state: {
         currentForm: stateForm?.currentForm,
-        gameSystemLabel: system?.label ?? null,
+        gameSystemLabel: this.selectedGameSystem.name,
       }
     });
   }
 
   goBack(): void {
     this.location.back();
+  }
+
+  ngOnInit() {
+    this._rpgContentService.getGameSystems().subscribe({
+      next: systems => {
+        this.gameSystems = systems;
+        this.cdr.markForCheck();
+      },
+      error: err => {
+        console.log("Could not get game system from server", err);
+      }
+    })
   }
 }

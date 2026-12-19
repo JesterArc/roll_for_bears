@@ -27,4 +27,5 @@ public partial class Session
     
     public virtual ICollection<SessionPlayer> Players { get; set; } = new List<SessionPlayer>();
     public virtual ICollection<JoinRequest> JoinRequests { get; set; } = new List<JoinRequest>();
+    public virtual ICollection<SessionGame> SessionGames { get; set; } = new List<SessionGame>();
 }

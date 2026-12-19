@@ -14,7 +14,7 @@ public partial class SessionsDbContext : DbContext
     public virtual DbSet<Session> Sessions { get; set; }
     public virtual DbSet<SessionPlayer> SessionPlayers { get; set; }
     public virtual DbSet<JoinRequest> JoinRequests { get; set; }
-
+    public virtual DbSet<SessionGame> SessionGames { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresEnum<GameType>("gameplay", "game_type");
@@ -153,6 +153,47 @@ public partial class SessionsDbContext : DbContext
                 .HasForeignKey(e => e.SessionUuid)
                 .OnDelete(DeleteBehavior.Cascade)
                 .HasConstraintName("session_uuid_fkey");
+        });
+
+        modelBuilder.Entity<SessionGame>(entity =>
+        {
+            entity.HasKey(e => e.SessionGameUuid).HasName("session_game_pkey");
+
+            entity.ToTable("session_game", "gameplay");
+
+            entity.ToTable(t =>
+                t.HasCheckConstraint("time_constraint", "started_at <= ended_at")
+            );
+
+            entity.Property(e => e.SessionGameUuid)
+                .ValueGeneratedNever()
+                .HasColumnName("session_game_uuid")
+                .IsRequired();
+
+            entity.Property(e => e.SessionUuid)
+                .HasColumnName("session_details_uuid")
+                .IsRequired();
+
+            entity.Property(e => e.StartedAt)
+                .HasColumnName("started_at")
+                .HasColumnType("timestamp(0) with time zone")
+                .HasDefaultValueSql("now()")
+                .HasSentinel(default);
+
+            entity.Property(e => e.EndedAt)
+                .HasColumnName("ended_at")
+                .HasColumnType("timestamp(0) with time zone");
+
+            entity.Property(e => e.Attendance)
+                .HasColumnName("attendance")
+                .HasColumnType("hstore")
+                .HasDefaultValueSql("''::hstore")
+                .HasSentinel(new Dictionary<string, string>());
+
+            entity.HasOne(e => e.AssociatedSession).WithMany(s => s.SessionGames)
+                .HasForeignKey(e => e.SessionUuid)
+                .OnDelete(DeleteBehavior.Cascade)
+                .HasConstraintName("session_details_session_details_uuid_fkey");
         });
         
         OnModelCreatingPartial(modelBuilder);

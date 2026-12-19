@@ -10,12 +10,10 @@ public partial class UsersDbContext : DbContext
         : base(options)
     {
     }
-
     public virtual DbSet<Account> Accounts { get; set; }
-    
     public virtual DbSet<RefreshToken> RefreshTokens { get; set; }
-    
     public virtual DbSet<Friend> Friends { get; set; }
+    public virtual DbSet<AccountCosmetics> AccountCosmetics { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -140,7 +138,41 @@ public partial class UsersDbContext : DbContext
                 .HasForeignKey(e => e.FriendUuid)
                 .HasConstraintName("account_friend_uuid_fkey");
         });
-        
+
+        modelBuilder.Entity<AccountCosmetics>(entity =>
+        {
+            entity.HasKey(e => e.CosmeticUuid).HasName("account_cosmetics_pkey");
+
+            entity.ToTable("account_cosmetics", "users");
+
+            entity.ToTable(t =>
+                t.HasCheckConstraint("banner_color_valid", "banner_color ~* '^#[a-f0-9]{6}$'::text")
+            );
+            
+            entity.Property(e => e.CosmeticUuid)
+                .ValueGeneratedNever()
+                .HasColumnName("cosmetic_uuid")
+                .IsRequired();
+
+            entity.Property(e => e.ProfilePicture)
+                .HasColumnName("profile_picture")
+                .HasColumnType("bytea");
+            
+            entity.Property(e => e.BannerColor)
+                .HasColumnName("banner_color")
+                .HasDefaultValueSql("#FFFFFF")
+                .HasMaxLength(7)
+                .HasSentinel("#FFFFFF")
+                .IsRequired();
+            
+            entity.Property(e => e.AccountUuid)
+                .HasColumnName("account_uuid")
+                .IsRequired();
+            
+            entity.HasOne(e => e.Account).WithOne(a => a.AccountCosmetics)
+                .HasForeignKey<AccountCosmetics>(e => e.AccountUuid)
+                .HasConstraintName("account_cosmetics_account_uuid_fkey");
+        });
         OnModelCreatingPartial(modelBuilder);
     }
 

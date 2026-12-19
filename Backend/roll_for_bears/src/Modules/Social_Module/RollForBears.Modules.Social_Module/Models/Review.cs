@@ -23,7 +23,7 @@ public class PlayerReview : Review
 
 public class SessionReview : Review
 {
-    public required Guid GameUuid { get; set; }
+    public required Guid SessionUuid { get; set; }
     [MaxLength(500)]
     public required string ReviewText { get; set; } = null!;
     [MaxLength(30)]

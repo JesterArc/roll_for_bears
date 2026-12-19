@@ -52,8 +52,6 @@ public partial class ReviewsDbContext : DbContext
 
         modelBuilder.Entity<PlayerReview>(entity =>
         {
-            // entity.HasKey(e => e.ReviewUuid).HasName("review_player_pkey");
-
             entity.ToTable("review_player", "social_module");
 
             entity.Property(e => e.RevieweeUuid)
@@ -73,12 +71,10 @@ public partial class ReviewsDbContext : DbContext
 
         modelBuilder.Entity<SessionReview>(entity =>
         {
-            // entity.HasKey(e => e.ReviewUuid).HasName("review_session_pkey");
-
             entity.ToTable("review_session", "social_module");
 
-            entity.Property(e => e.GameUuid)
-                .HasColumnName("game_uuid")
+            entity.Property(e => e.SessionUuid)
+                .HasColumnName("session_uuid")
                 .IsRequired();
 
             entity.Property(e => e.ReviewText)

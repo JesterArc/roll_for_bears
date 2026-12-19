@@ -17,4 +17,5 @@ public partial class Account
     public virtual ICollection<RefreshToken> RefreshTokens { get; set; } = new List<RefreshToken>();
     public virtual ICollection<Friend> FriendsWith { get; set; } = new List<Friend>();
     public virtual ICollection<Friend> FriendOf { get; set; } = new List<Friend>();
+    public virtual AccountCosmetics AccountCosmetics { get; set; } = null!;
 }

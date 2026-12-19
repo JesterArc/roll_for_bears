@@ -165,69 +165,69 @@
 
     </div>
 
+<!-- ta część schowana bo lista graczy jest bez sensu z punktu widzenia formularza tworzenia sesji ale jak juz zostalo zrobione to szkoda usuwac i bylo na figmie-->
+<!--    <div class="session-form-right">-->
+<!--      <div class="session-players-header">-->
+<!--        <h2>-->
+<!--          Current players: {{ players.length }} / {{ sessionForm.controls.max_players.value ?? '...' }}-->
+<!--        </h2>-->
 
-    <div class="session-form-right">
-      <div class="session-players-header">
-        <h2>
-          Current players: {{ players.length }} / {{ sessionForm.controls.max_players.value ?? '...' }}
-        </h2>
+<!--        <button type="button" class="requests-button">-->
+<!--          Requests-->
+<!--        </button>-->
+<!--      </div>-->
 
-        <button type="button" class="requests-button">
-          Requests
-        </button>
-      </div>
+<!--      <div class="players-list">-->
 
-      <div class="players-list">
+<!--        @for (player of players; track player.id){-->
+<!--          <div class="player-row">-->
+<!--            <div class="player-info">-->
+<!--              <span class="player-avatar" aria-hidden="true"></span>-->
 
-        @for (player of players; track player.id){
-          <div class="player-row">
-            <div class="player-info">
-              <span class="player-avatar" aria-hidden="true"></span>
+<!--              <span class="player-name">-->
+<!--                {{ player.name }}-->
+<!--              </span>-->
 
-              <span class="player-name">
-                {{ player.name }}
-              </span>
+<!--              @if (player.is_owner){-->
+<!--                <span class="player-owner-icon" aria-label="Session owner"></span>-->
+<!--              }-->
+<!--            </div>-->
 
-              @if (player.is_owner){
-                <span class="player-owner-icon" aria-label="Session owner"></span>
-              }
-            </div>
+<!--            <div class="player-actions">-->
+<!--              <select-->
+<!--                class="player-role-select"-->
+<!--                #roleSelect-->
+<!--                (change)="changePlayerRole(player.id, $any(roleSelect.value))"-->
+<!--              >-->
+<!--                <option value="" disabled>-->
+<!--                  Choose...-->
+<!--                </option>-->
 
-            <div class="player-actions">
-              <select
-                class="player-role-select"
-                #roleSelect
-                (change)="changePlayerRole(player.id, $any(roleSelect.value))"
-              >
-                <option value="" disabled>
-                  Choose...
-                </option>
+<!--                <option value="Player">-->
+<!--                  Player-->
+<!--                </option>-->
 
-                <option value="Player">
-                  Player
-                </option>
+<!--                <option value="GM">-->
+<!--                  GM-->
+<!--                </option>-->
+<!--              </select>-->
 
-                <option value="GM">
-                  GM
-                </option>
-              </select>
+<!--              <button type="button" class="player-action-button" data-icon="message">-->
+<!--                <span aria-hidden="true"></span>-->
+<!--              </button>-->
 
-              <button type="button" class="player-action-button" data-icon="message">
-                <span aria-hidden="true"></span>
-              </button>
+<!--              <button type="button" class="player-action-button" data-icon="options">-->
+<!--                <span aria-hidden="true"></span>-->
+<!--              </button>-->
 
-              <button type="button" class="player-action-button" data-icon="options">
-                <span aria-hidden="true"></span>
-              </button>
-
-              <button type="button" class="player-action-button" data-icon="delete">
-                <span aria-hidden="true"></span>
-              </button>
-            </div>
-          </div>
-        }
-      </div>
-    </div>
+<!--              <button type="button" class="player-action-button" data-icon="delete">-->
+<!--                <span aria-hidden="true"></span>-->
+<!--              </button>-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        }-->
+<!--      </div>-->
+<!--    </div>-->
 
     <button type="submit" class="create-session-submit" [disabled]="isSubmitting">
       Create Session

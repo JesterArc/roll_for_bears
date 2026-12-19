@@ -4,7 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { SessionPlayerDto, SessionRole } from '../../shared/dtos/session-player.dto';
 import { Router } from '@angular/router';
 import { SessionsService } from '../../Services/SessionsService';
-import { Location } from '@angular/common';
+import { formatDate, Location } from '@angular/common';
 import { SessionCreateRequestDto } from '../../shared/dtos/SessionCreateRequestDDto';
 import { AuthenticationService } from '../../Services/AuthenticationService';
 
@@ -122,7 +122,7 @@ export class CreateSession {
       maximalPlayers: values.max_players,
       gameLanguage: values.language,
       gameDescription: values.description ?? '',
-      nextSessionDate: null,
+      nextSessionDate: values.session_date ? formatDate(values.session_date, 'dd/MM/yyyy HH:mm:ss','en-US') + ' +00:00': null,
       playerRole: owner.role === 'GM' ? 'Gamemaster' : 'Player',
     };
 

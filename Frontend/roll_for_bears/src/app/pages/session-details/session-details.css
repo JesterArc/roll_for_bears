@@ -5,8 +5,9 @@
 .session-details-page {
   width: 100%;
   box-sizing: border-box;
-  background-color: white;
-  padding: 16px 24px;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
+  padding: 50px 70px;
   min-height: calc(100vh - 6vh);
 }
 
@@ -15,26 +16,33 @@
 }
 
 .session-details-back-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: 36px;
-  height: 36px;
-
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border: none;
+  border: 0;
+  border-radius: 50%;
   background: transparent;
-
-  font-size: 28px;
-  cursor: pointer;
+  color: var(--rfb-secondary-text);
+  font-size: 24px;
+  margin-bottom: 16px;
 }
 
+.session-details-back-button:hover {
+  color: var(--rfb-purple-soft-text);
+  background: var(--rfb-component-background-grey-hover);
+}
+
+.session-details-back-button span {
+  position: relative;
+  top: -2px;
+}
 .session-details-content {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   gap: 24px;
-  align-items: stretch;
+  align-items: start;
 }
 
 .session-details-main {
@@ -46,7 +54,9 @@
 }
 
 .session-details-reviews h2 {
-  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 600;
+  margin-bottom: 9px;
 }
 
 .session-details-reviews-list {
@@ -60,16 +70,17 @@
 
 .session-details-players {
   min-width: 0;
-  min-height: 400px;
-  padding: 24px 16px;
+  padding: 16px;
+  border-radius: 8px;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
 
-  border-radius: 32px;
-  background-color: #e4faff;
 }
 
 .session-details-players h2 {
-  margin: 0 0 20px;
-  text-align: center;
+  margin-bottom: 10px;
+  font-size: 16px;
+  text-align: start;
 }
 
 .session-details-players-list {

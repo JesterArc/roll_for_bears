@@ -9,9 +9,9 @@
 }
 
 .session-player-avatar {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
+  display: inline-block;
+  background-color: var(--rfb-primary-text);
+  mask: url("/profile-round-1342-svgrepo-com.svg") center / contain no-repeat;
 }
 
 .session-player-name {
@@ -22,22 +22,29 @@
 }
 
 .session-player-crown {
-  width: 24px;
-  height: 24px;
-  flex-shrink: 0;
+  display: inline-block;
+  background-color: var(--rfb-purple-soft-text);
+  mask: url("/crown-svgrepo-com.svg") center / contain no-repeat;
 }
 
 .session-player-review-button {
   flex-shrink: 0;
   padding: 6px 10px;
-  border: none;
-  border-radius: 12px;
-  background-color: #2f2f2f;
-  color: white;
+  border: 1px solid var(--rfb-border-purple);
+  border-radius: 8px;
+  background-color: var(--rfb-soft-purple);
+  color: var(--rfb-purple-soft-text);
   font: inherit;
 }
 
 .session-player-review-button:hover {
-  background-color: #1f1f1f;
-  transform: translateY(-1px) translateX(-1px);
+  background-color: var(--rfb-soft-purple-hover);
+}
+
+
+.session-player-avatar,
+.session-player-crown {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
 }

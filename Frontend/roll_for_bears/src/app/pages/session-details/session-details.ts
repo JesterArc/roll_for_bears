@@ -1,12 +1,15 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
 import { Location } from '@angular/common';
 import { SessionInfo } from '../../shared/session-info/session-info';
 import { SessionDto } from '../../shared/dtos/SessionDto';
-import { SessionRole } from '../../shared/dtos/session-player.dto';
+import { SessionPlayerDto, SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionPlayer } from './session-player/session-player';
 import { SessionReviewDto } from '../../shared/dtos/session-review.dto';
 import { SessionReview } from './session-review/session-review';
+import { ActivatedRoute } from '@angular/router';
+import { SessionsService } from '../../Services/SessionsService';
+import { Subscription } from 'rxjs';
 
 @Component({
   imports: [NavBar, SessionInfo, SessionPlayer, SessionReview],
@@ -15,47 +18,19 @@ import { SessionReview } from './session-review/session-review';
   templateUrl: './session-details.html',
 })
 export class SessionDetails {
-  session: SessionDto = {
-    id: '1',
-    name: 'Sesja3',
-    gameSystem: 'D&D',
-    gameMode: 'Campaign',
-    creatorRole: 'GM',
-    description: 'Bring good vibes and lucky dice',
-    playerSlots: '5-10',
-    language: 'English',
-    date: '2026-11-01',
-    players: [
-      {
-        id: '1',
-        name: 'RealUser123',
-        role: 'GM',
-        is_owner: true,
-      },
-      {
-        id: '2',
-        name: 'Olo1',
-        role: 'Player',
-        is_owner: false,
-      },
-    ],
-  };
+  private readonly route = inject(ActivatedRoute);
+  private readonly _sessionService = inject(SessionsService);
+  private subscriptions = new Subscription();
+  private loading = true;
+  private readonly cdr = inject(ChangeDetectorRef);
+  session: SessionDto | null = null;
 
-  reviews: SessionReviewDto[] = [
-    {
-      id: '1',
-      reviewer_id: '3',
-      reviewer_name: 'DefoNotGoku',
-      rating: 4,
-      review_title: 'Great session',
-      review_content:
-        "Session was super fun. I think the GM did a fabulous job.\nCan't wait to play with them another time.",
-    }
-  ];
+  // TODO: podpiac do backendu recenzje
+  reviews: SessionReviewDto[] = [];
 
 
   sendJoinRequest(role: SessionRole): void {
-    console.log('Session:', this.session.id, 'Role:', role);
+    console.log('Session:', this.session, 'Role:', role);
   }
 
   constructor(private location: Location) {}
@@ -66,5 +41,49 @@ export class SessionDetails {
 
   reviewPlayer(playerId: string): void {
     console.log('player:', playerId);
+  }
+
+  ngOnInit() {
+    const sessionId = this.route.snapshot.paramMap.get('sessionId');
+
+    if (!sessionId) {
+      this.loading = false;
+      return;
+    }
+
+    this.subscriptions.add(
+      this._sessionService.getSession(sessionId).subscribe({
+        next: session => {
+          const players: SessionPlayerDto[] = session.players.map(player => ({
+            id: player.username, // tymczasowo
+            name: player.username,
+            role: player.role === 'Gamemaster' ? 'GM' : 'Player',
+            is_owner: player.username === session.ownerUsername
+          }));
+
+          this.session = {
+            id: session.uuid,
+            name: session.name,
+            gameSystem: session.gameSystem,
+            gameMode: session.gameType,
+            creatorRole: players.find(player => player.is_owner)?.role ?? undefined,
+            description: session.sessionDescription,
+            playerSlots: `${session.minimalPlayers}–${session.maximalPlayers}`,
+            language: session.gameLanguage,
+            date: session.nextSessionDate ?? '–',
+            players: players
+          };
+
+          this.loading = false;
+          this.cdr.markForCheck();
+        }, error: () => {
+          this.loading = true;
+          this.cdr.markForCheck();
+        }
+      }));
+  }
+
+  ngOnDestroy() {
+    this.subscriptions.unsubscribe();
   }
 }

@@ -23,6 +23,10 @@ export class SessionsService {
     });
   }
 
+  getSession(sessionId: string): Observable<SessionInfoSpecificDto> {
+    return this.http.get<SessionInfoSpecificDto>(`${this.apiUrl}/${sessionId}`);
+  }
+
   getUserSessions(userUuid: string) {
     return this.http.get<SessionInfoSpecificDto[]>(`${this.apiUrl}/user/${userUuid}`)
   }

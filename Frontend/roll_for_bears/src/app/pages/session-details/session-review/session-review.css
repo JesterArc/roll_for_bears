@@ -4,9 +4,9 @@
 
 .session-review-content {
   padding: 12px 16px;
-  border: 2px solid #2e2e2e;
+  border: 1px solid var(--rfb-border-grey);
   border-radius: 8px;
-  background-color: white;
+  background-color: var(--rfb-component-background-grey);
 }
 
 .session-review-top {
@@ -17,9 +17,12 @@
 }
 
 .session-review-avatar {
-  width: 20px;
-  height: 20px;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
+  background-color: var(--rfb-secondary-text);
+  mask: url("/profile-round-1342-svgrepo-com.svg") center / contain no-repeat;
 }
 
 .session-review-name {
@@ -35,19 +38,31 @@
 }
 
 .session-review-star {
-  width: 18px;
-  height: 18px;
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-color: var(--rfb-purple-soft-text);
+  mask: url("/star-not-filled.svg") center / contain no-repeat;
+}
+
+.session-review-star-filled {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-color: var(--rfb-purple-soft-text);
+  mask: url("/star-filled.svg") center / contain no-repeat;
 }
 
 .session-review-title {
   margin: 8px 0 4px;
-  font-size: 22px;
+  font-size: 16px;
 }
 
 .session-review-text {
   margin: 0;
   font-style: italic;
-  line-height: 1.5;
   white-space: pre-line;
   overflow-wrap: anywhere;
+  font-size: 14px;
+  color: var(--rfb-secondary-text);
 }

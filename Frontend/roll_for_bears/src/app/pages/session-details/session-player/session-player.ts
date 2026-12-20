@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, inject, Input, Output } from '@angular/core';
 import { SessionPlayerDto } from '../../../shared/dtos/session-player.dto';
+import { AuthenticationService } from '../../../Services/AuthenticationService';
 
 @Component({
   imports: [],
@@ -8,6 +9,7 @@ import { SessionPlayerDto } from '../../../shared/dtos/session-player.dto';
   templateUrl: './session-player.html',
 })
 export class SessionPlayer {
+  private readonly _authenticationService = inject(AuthenticationService);
   @Input({required: true}) player!: SessionPlayerDto;
 
   @Output() reviewRequested = new EventEmitter<string>();

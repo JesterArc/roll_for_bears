@@ -40,8 +40,10 @@
         </div>
       </div>
     </div>
-  } @else {
+  } @else if(loading) {
     <p>Loading session...</p>
+  } @else {
+    <p>There was a problem while loading a session</p>
   }
 
 

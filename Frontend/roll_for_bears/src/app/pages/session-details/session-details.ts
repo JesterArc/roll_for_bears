@@ -21,7 +21,7 @@ export class SessionDetails {
   private readonly route = inject(ActivatedRoute);
   private readonly _sessionService = inject(SessionsService);
   private subscriptions = new Subscription();
-  private loading = true;
+  protected loading = true;
   private readonly cdr = inject(ChangeDetectorRef);
   session: SessionDto | null = null;
 
@@ -77,7 +77,7 @@ export class SessionDetails {
           this.loading = false;
           this.cdr.markForCheck();
         }, error: () => {
-          this.loading = true;
+          this.loading = false;
           this.cdr.markForCheck();
         }
       }));

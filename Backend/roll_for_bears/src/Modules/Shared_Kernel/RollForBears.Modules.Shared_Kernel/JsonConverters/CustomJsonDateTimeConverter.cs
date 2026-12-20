@@ -14,7 +14,7 @@ public class CustomJsonDateTimeConverter : JsonConverter<DateTime>
         var datetime = reader.GetString()!;
         
         return DateTime.TryParseExact(datetime, DateTimeFormat, CultureInfo.InvariantCulture,
-            DateTimeStyles.None, out var date) 
+            DateTimeStyles.AdjustToUniversal, out var date) 
             ? date : throw new InvalidFormatException($"Invalid datetime format: {datetime} - use {DateTimeFormat}");
     }
 

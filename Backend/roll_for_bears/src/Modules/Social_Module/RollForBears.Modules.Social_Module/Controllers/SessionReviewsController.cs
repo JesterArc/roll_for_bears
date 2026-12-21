@@ -1,4 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using RollForBears.Modules.Social_Module.Contracts.Api;
 using RollForBears.Modules.Social_Module.Contracts.DTOs;
 
@@ -69,5 +72,48 @@ public class SessionReviewsController : ControllerBase
         if (!Guid.TryParse(reviewId, out var reviewUuid)) return BadRequest("Invalid review identifier");
         var result = await _sessionReviewsApi.GetSpecificSessionReviewAsync(reviewUuid, cancellationToken);
         return Ok(result);
+    }
+    
+    [HttpPost]
+    public async Task<IActionResult> CreatePlayerReview([FromBody] SessionReviewCreateRequestDto request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var loggedInUser = GetUuidIfLoggedIn();
+        var createdUuid = await _sessionReviewsApi.CreateSessionReviewAsync(loggedInUser, request, cancellationToken);
+        return CreatedAtRoute("GetSpecificSessionReview", new { reviewId = createdUuid.ToString()}, createdUuid);
+    }
+    
+    [HttpPut("{reviewId}")]
+    public async Task<IActionResult> UpdateSessionReview([FromRoute] string reviewId, 
+        [FromBody] SessionReviewUpdateRequestDto request, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var loggedInUser = GetUuidIfLoggedIn();
+        if (!Guid.TryParse(reviewId, out var reviewUuid)) return BadRequest("Invalid review identifier");
+        var updatedReview = await _sessionReviewsApi.UpdateSessionReviewAsync(reviewUuid, loggedInUser, 
+            request, cancellationToken);
+        var uri = new Uri(Url.Link("GetSpecificSessionReview", new { reviewId = updatedReview.ToString() }) ?? string.Empty);
+        Response.Headers.Append("Location", uri.AbsoluteUri);
+        return Ok(updatedReview);
+    }
+    
+    [HttpDelete("{reviewId}")]
+    public async Task<IActionResult> RemoveSessionReviewAsync([FromRoute] string reviewId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var loggedInUser = GetUuidIfLoggedIn();
+        if (!Guid.TryParse(reviewId, out var reviewUuid)) return BadRequest("Invalid review identifier");
+        await _sessionReviewsApi.DeleteSessionReviewAsync(reviewUuid, loggedInUser, cancellationToken);
+        return NoContent();
+    }
+    
+    private Guid GetUuidIfLoggedIn()
+    {
+        var uuid = Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? Guid.Empty.ToString());
+        if (uuid == Guid.Empty)
+        {
+            throw new UnauthorizedAccessException("You are not logged in");
+        }
+        return uuid;
     }
 }

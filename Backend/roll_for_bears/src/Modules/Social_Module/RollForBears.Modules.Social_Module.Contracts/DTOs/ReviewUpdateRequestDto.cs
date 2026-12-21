@@ -30,5 +30,10 @@ public class PlayerReviewUpdateRequestDto : ReviewUpdateRequestDto
 
 public class SessionReviewUpdateRequestDto : ReviewUpdateRequestDto
 {
-    //TODO: fill this out when we are 100% sure which table is the association made with
+    [MaxLength(500)]
+    [Required]
+    public string ReviewText { get; set; } = null!;
+    [MaxLength(30)]
+    [Required]
+    public string Title { get; set; } = null!;
 }

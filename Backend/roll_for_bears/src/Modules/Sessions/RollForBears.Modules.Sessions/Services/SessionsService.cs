@@ -469,4 +469,10 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
             throw new NotFoundException(errorMessage);
         }
     }
+    /// Returns guid of owner of the session or empty Guid if session with that uuid doesn't exist.
+    public async Task<Guid> GetSessionOwnerUuidAsync(Guid sessionUuid, CancellationToken cancellationToken)
+    {
+        return await _dbContext.Sessions.AsNoTracking().Where(s => s.Uuid == sessionUuid)
+            .Select(s => s.OwnerUuid).FirstOrDefaultAsync(cancellationToken);
+    }
 }

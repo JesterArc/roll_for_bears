@@ -5,6 +5,7 @@ using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Social_Module.Contracts.Api;
 using RollForBears.Modules.Social_Module.Contracts.DTOs;
 using RollForBears.Modules.Social_Module.Database;
+using RollForBears.Modules.Social_Module.Models;
 using RollForBears.Modules.Users.Contracts.Api;
 
 namespace RollForBears.Modules.Social_Module.Services;
@@ -96,5 +97,82 @@ public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
         var result = await _dbContext.SessionReviews.AsNoTracking().Where(sr => sr.SessionUuid == sessionUuid)
                 .Select(sr => sr.StarScore).ToListAsync(cancellationToken);
         return result.Count > 0 ? result.Average() : 0;
+    }
+
+    public async Task<Guid> CreateSessionReviewAsync(Guid reviewerUuid, SessionReviewCreateRequestDto dto, CancellationToken cancellationToken)
+    {
+        await _usersApi.CheckIfUserExistsAsync(reviewerUuid, cancellationToken);
+        var owner = await _sessionApi.GetSessionOwnerUuidAsync(dto.SessionUuid, cancellationToken);
+        if (owner == Guid.Empty)
+        {
+            throw new NotFoundException("Session not found");
+        }
+        if (owner == reviewerUuid)
+        {
+            throw new AccessForbiddenException("Cannot review owned session");
+        }
+        var countAttendance = await _gameplayApi.GetAttendanceCountAsync(reviewerUuid, dto.SessionUuid, cancellationToken);
+        if (countAttendance == 0)
+        {
+            throw new AccessForbiddenException("Cannot review session user had not played in");
+        }
+        var alreadyReviewed = await _dbContext.SessionReviews.AsNoTracking()
+            .AnyAsync(sr => sr.SessionUuid == dto.SessionUuid && sr.ReviewerUuid == reviewerUuid, cancellationToken);
+        if (alreadyReviewed)
+        {
+            throw new BadRequestException("User already reviewed that session");
+        }
+        ValidateDto(dto);
+        var time = DateTime.UtcNow;
+        var review = new SessionReview
+        {
+            ReviewUuid = Guid.NewGuid(),
+            StarScore = dto.StarScore,
+            Title = dto.Title,
+            ReviewText = dto.ReviewText,
+            ReviewerUuid = reviewerUuid,
+            SessionUuid = dto.SessionUuid,
+            CreatedAt = time,
+            LastUpdatedAt = time
+        };
+        _dbContext.SessionReviews.Add(review);
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return review.ReviewUuid;
+    }
+
+    public async Task<Guid> UpdateSessionReviewAsync(Guid reviewUuid, Guid reviewerUuid, SessionReviewUpdateRequestDto dto,
+        CancellationToken cancellationToken)
+    {
+        var original = await _dbContext.SessionReviews.FirstOrDefaultAsync(sr => sr.ReviewUuid == reviewUuid, cancellationToken);
+        if (original == null)
+        {
+            throw new NotFoundException("Review not found");
+        }
+        if (original.ReviewerUuid != reviewerUuid)
+        {
+            throw new AccessForbiddenException("Not authorized to modify review");
+        }
+        ValidateDto(dto);
+        original.StarScore = dto.StarScore;
+        original.Title = dto.Title;
+        original.ReviewText = dto.ReviewText;
+        original.LastUpdatedAt = DateTime.UtcNow;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        return reviewUuid;
+    }
+    
+    public async Task DeleteSessionReviewAsync(Guid reviewUuid, Guid reviewerUuid, CancellationToken cancellationToken)
+    {
+        var review = await _dbContext.SessionReviews.FirstOrDefaultAsync(sr => sr.ReviewUuid == reviewUuid, cancellationToken);
+        if (review == null)
+        {
+            throw new NotFoundException("Review not found");
+        }
+        if (review.ReviewerUuid != reviewerUuid)
+        {
+            throw new AccessForbiddenException("Not authorized to remove review");
+        }
+        _dbContext.SessionReviews.Remove(review);
+        await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

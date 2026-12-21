@@ -30,4 +30,5 @@ public interface ISessionsApi
     Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, CancellationToken cancellationToken);
     Task CheckIfSessionExistsAsync(Guid sessionUuid, CancellationToken cancellationToken, 
         string errorMessage="Session not found");
+    Task<Guid> GetSessionOwnerUuidAsync(Guid sessionUuid, CancellationToken cancellationToken);
 }

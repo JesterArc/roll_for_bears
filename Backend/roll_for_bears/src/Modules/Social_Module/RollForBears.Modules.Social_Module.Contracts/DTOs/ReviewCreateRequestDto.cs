@@ -35,5 +35,13 @@ public class PlayerReviewCreateRequestDto : ReviewCreateRequestDto
 
 public class SessionReviewCreateRequestDto : ReviewCreateRequestDto
 {
-    //TODO: fill this out when we are 100% sure which table is the association made with
+    [MaxLength(500)]
+    [Required]
+    public string ReviewText { get; set; } = null!;
+    [MaxLength(30)]
+    [Required]
+    public string Title { get; set; } = null!;
+    [Required]
+    [JsonConverter(typeof(CustomJsonGuidConverter))]
+    public Guid SessionUuid { get; set; }
 }

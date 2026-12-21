@@ -60,14 +60,6 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
         }).ToList();
     }
 
-    public async Task<double> CalculateAverageStarScoreOfUserAsync(Guid userUuid, CancellationToken cancellationToken)
-    {
-        await _usersApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
-        var score = await _dbContext.PlayerReviews.AsNoTracking().Where(pr => pr.RevieweeUuid == userUuid)
-            .Select(pr => pr.StarScore).ToListAsync(cancellationToken);
-        return score.Count > 0 ? score.Average() : 0;
-    }
-
     public async Task<PlayerReviewDto> GetSpecificReviewAsync(Guid reviewUuid, CancellationToken cancellationToken)
     {
         var playerReview = await _dbContext.PlayerReviews.AsNoTracking()
@@ -85,6 +77,14 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
             ReviewerUuid = playerReview.ReviewerUuid, ReviewerUsername = usernames[playerReview.ReviewerUuid],
             RevieweeUuid = playerReview.RevieweeUuid, RevieweeUsername = usernames[playerReview.RevieweeUuid]
         };
+    }
+    
+    public async Task<double> CalculateAverageStarScoreOfUserAsync(Guid userUuid, CancellationToken cancellationToken)
+    {
+        await _usersApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
+        var score = await _dbContext.PlayerReviews.AsNoTracking().Where(pr => pr.RevieweeUuid == userUuid)
+            .Select(pr => pr.StarScore).ToListAsync(cancellationToken);
+        return score.Count > 0 ? score.Average() : 0;
     }
     
     public async Task<Guid> CreatePlayerReviewAsync(Guid reviewerUuid, PlayerReviewCreateRequestDto dto, 

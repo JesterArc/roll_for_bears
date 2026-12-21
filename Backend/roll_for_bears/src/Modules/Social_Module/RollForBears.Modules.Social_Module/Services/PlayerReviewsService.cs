@@ -65,7 +65,7 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
         await _usersApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
         var score = await _dbContext.PlayerReviews.AsNoTracking().Where(pr => pr.RevieweeUuid == userUuid)
             .Select(pr => pr.StarScore).ToListAsync(cancellationToken);
-        return score.Count != 0 ? score.Average() : 0;
+        return score.Count > 0 ? score.Average() : 0;
     }
 
     public async Task<PlayerReviewDto> GetSpecificReviewAsync(Guid reviewUuid, CancellationToken cancellationToken)

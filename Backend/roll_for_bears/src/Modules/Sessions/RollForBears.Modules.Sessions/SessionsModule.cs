@@ -27,6 +27,7 @@ public static class SessionsModule
             ));
 
         services.AddScoped<ISessionsApi, SessionsService>();
+        services.AddScoped<IGameplayApi, GameplayService>();
 
         try
         {

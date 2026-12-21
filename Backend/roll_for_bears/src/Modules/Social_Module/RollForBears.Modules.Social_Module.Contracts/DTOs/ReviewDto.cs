@@ -10,7 +10,7 @@ public record ReviewDto
     public Guid ReviewerUuid { get; set; }
     [Required]
     public string ReviewerUsername { get; set; } = null!;
-    //TODO: when cosmetics added, add user pfp here
+    //public byte[] ProfilePicture { get; set; } = [];
 }
 
 public record PlayerReviewDto : ReviewDto
@@ -25,7 +25,6 @@ public record PlayerReviewDto : ReviewDto
     public Guid RevieweeUuid { get; set; }
     [Required]
     public string RevieweeUsername { get; set; } = null!;
-    //TODO: when cosmetics added, add user pfp here
 }
 
 public record SessionReviewDto : ReviewDto
@@ -36,5 +35,12 @@ public record SessionReviewDto : ReviewDto
     [MaxLength(30)]
     [Required]
     public string Title { get; set; } = null!;
-    //TODO: figure out whether session details or session game should be here
+    [Required]
+    public Guid SessionUuid { get; set; }
+}
+
+public record SessionSpecificReviewDto : SessionReviewDto
+{
+    [Required]
+    public int Attendance { get; set; } = 0;
 }

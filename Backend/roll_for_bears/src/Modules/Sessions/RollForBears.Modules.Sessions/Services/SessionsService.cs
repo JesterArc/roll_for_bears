@@ -458,4 +458,15 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         }
         return result;
     }
+
+    public async Task CheckIfSessionExistsAsync(Guid sessionUuid, CancellationToken cancellationToken, 
+        string errorMessage="Session not found")
+    {
+        var sessionExists = await _dbContext.Sessions.AsNoTracking()
+            .AnyAsync(s => s.Uuid.Equals(sessionUuid), cancellationToken);
+        if (!sessionExists)
+        {
+            throw new NotFoundException(errorMessage);
+        }
+    }
 }

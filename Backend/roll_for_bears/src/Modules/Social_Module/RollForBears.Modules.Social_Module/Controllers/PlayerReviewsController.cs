@@ -20,7 +20,7 @@ public class PlayerReviewsController : ControllerBase
     
     [HttpGet("from/{userId}")]
     public async Task<IActionResult> GetPlayerReviewsFromUser([FromRoute] string userId, 
-        CancellationToken cancellationToken, int page=1, int pageSize=10)
+        CancellationToken cancellationToken, [FromQuery] int page=1, [FromQuery] int pageSize=10)
     {
         cancellationToken.ThrowIfCancellationRequested();
         if (page <= 0)

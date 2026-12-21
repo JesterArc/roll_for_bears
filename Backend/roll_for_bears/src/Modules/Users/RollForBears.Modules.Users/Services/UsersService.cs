@@ -222,7 +222,6 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
     {
         var userExists = await _dbContext.Accounts.AsNoTracking()
             .AnyAsync(a => a.Uuid.Equals(userUuid), cancellationToken);
-
         if (!userExists)
         {
             throw new NotFoundException(errorMessage);

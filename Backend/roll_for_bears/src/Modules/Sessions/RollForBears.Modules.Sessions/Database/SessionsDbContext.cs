@@ -15,6 +15,7 @@ public partial class SessionsDbContext : DbContext
     public virtual DbSet<SessionPlayer> SessionPlayers { get; set; }
     public virtual DbSet<JoinRequest> JoinRequests { get; set; }
     public virtual DbSet<SessionGame> SessionGames { get; set; }
+    
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasPostgresEnum<GameType>("gameplay", "game_type");
@@ -164,7 +165,7 @@ public partial class SessionsDbContext : DbContext
             entity.ToTable(t =>
                 t.HasCheckConstraint("time_constraint", "started_at <= ended_at")
             );
-
+            
             entity.Property(e => e.SessionGameUuid)
                 .ValueGeneratedNever()
                 .HasColumnName("session_game_uuid")
@@ -186,9 +187,9 @@ public partial class SessionsDbContext : DbContext
 
             entity.Property(e => e.Attendance)
                 .HasColumnName("attendance")
-                .HasColumnType("hstore")
-                .HasDefaultValueSql("''::hstore")
-                .HasSentinel(new Dictionary<string, string>());
+                .HasColumnType("jsonb")
+                .HasDefaultValueSql("'{}'")
+                .HasSentinel(null);
 
             entity.HasOne(e => e.AssociatedSession).WithMany(s => s.SessionGames)
                 .HasForeignKey(e => e.SessionUuid)

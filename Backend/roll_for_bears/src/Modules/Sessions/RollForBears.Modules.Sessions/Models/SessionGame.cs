@@ -6,7 +6,6 @@ public partial class SessionGame
     public required Guid SessionUuid { get; set; }
     public DateTime StartedAt { get; set; }
     public DateTime EndedAt { get; set; }
-    public Dictionary<string, string> Attendance { get; set; } = new();
-
+    public required string Attendance { get; set; }
     public virtual Session AssociatedSession { get; set; } = null!;
 }

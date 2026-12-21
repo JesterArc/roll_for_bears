@@ -53,7 +53,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: end
+  align-items: start;
 }
 
 .session-name-container, .session-tagline-container {
@@ -252,7 +252,7 @@
 .session-field-players-limit {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
+  align-items: start;
   gap: 10px;
 }
 
@@ -261,7 +261,7 @@
   font-weight: 500;
 }
 
-.session-field-players-limit span {
+.session-field-players-limit span:not(.error-message) {
   color: var(--rfb-secondary-text);
 }
 
@@ -521,7 +521,7 @@
 .session-schedule-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: end;
+  align-items: start;
   gap: 16px;
 }
 
@@ -538,4 +538,15 @@
 .session-name-helper {
   position: relative;
   display: grid;
+}
+
+
+.error-message {
+  color: var(--rfb-error-message);
+  font-size: 12px;
+}
+
+.submit-error {
+  justify-self: end;
+  text-align: right;
 }

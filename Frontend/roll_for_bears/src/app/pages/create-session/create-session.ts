@@ -27,6 +27,7 @@ export class CreateSession {
   private readonly _sessionService = inject(SessionsService);
   private readonly location = inject(Location);
   protected isSubmitting = false;
+  protected submitError: string | null = null;
   private readonly cdr = inject(ChangeDetectorRef);
   gameModes = [
     'Campaign',
@@ -37,11 +38,18 @@ export class CreateSession {
 
   sessionForm = new FormGroup({
     session_name: new FormControl ('', {
-      validators: [Validators.required],
+      validators: [
+        Validators.required,
+        Validators.pattern(/\S/),
+        Validators.maxLength(100),
+      ],
       nonNullable: true
     }),
 
     session_tagline: new FormControl ('', {
+      validators: [
+        Validators.maxLength(50),
+      ],
       nonNullable: true
     }),
 
@@ -60,7 +68,10 @@ export class CreateSession {
     }),
 
     language: new FormControl ('', {
-      validators: [Validators.required],
+      validators: [
+        Validators.required,
+        Validators.pattern(/\S/),
+      ],
       nonNullable: true
     }),
 
@@ -75,6 +86,16 @@ export class CreateSession {
     }),
 
     description: new FormControl ('')
+  }, {
+      validators: form => {
+        const min = form.get('min_players');
+        const max = form.get('max_players');
+
+        if (!min?.valid || !max?.valid){
+          return null;
+        }
+        return min.value > max.value ? {invalidMinMax: true} : null;
+      }
   });
 
   constructor(private router: Router) {
@@ -99,6 +120,11 @@ export class CreateSession {
     if (this.isSubmitting) {
       return;
     }
+
+    this.submitError = null;
+
+    this.floorPlayerCount(this.sessionForm.controls.min_players);
+    this.floorPlayerCount(this.sessionForm.controls.max_players);
 
     if (this.sessionForm.invalid) {
       this.sessionForm.markAllAsTouched();
@@ -135,8 +161,9 @@ export class CreateSession {
       },
       error: (error) => {
         this.isSubmitting = false;
+        this.submitError = "Could not create session, please try again";
         this.cdr.markForCheck();
-        console.log("nie udało sie utworzyć sesji: ", error);
+        console.log("Could not create session: ", error);
       }
     })
   }
@@ -183,5 +210,13 @@ export class CreateSession {
   editSessionName(input: HTMLInputElement) {
     input.focus();
     input.select();
+  }
+
+  protected floorPlayerCount(control: FormControl) {
+    const value = control.value;
+
+    if (value != null && !Number.isInteger(value)) {
+      control.setValue(Math.floor(value));
+    }
   }
 }

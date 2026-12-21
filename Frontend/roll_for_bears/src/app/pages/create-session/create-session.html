@@ -11,6 +11,8 @@
         <h2>Session details</h2>
 
         <div class="session-top-row">
+          @let sessionName = sessionForm.controls.session_name;
+          @let tagline = sessionForm.controls.session_tagline;
           <div class="session-name-container">
             <label class="session-name" for="session-name">Session name</label>
 
@@ -34,6 +36,15 @@
               </button>
             </div>
 
+            @if (sessionName.touched && sessionName.invalid) {
+              <span class="error-message">
+                @if (sessionName.hasError('required') || sessionName.hasError('pattern')){
+                  Session name is required
+                } @else if (sessionName.hasError('maxlength')){
+                  Session name cannot be longer than 100 characters
+                }
+              </span>
+            }
           </div>
 
           <div class="session-tagline-container">
@@ -48,10 +59,18 @@
               formControlName="session_tagline"
               placeholder="Short tagline"
             >
+
+            @if (tagline.touched && tagline.hasError('maxlength')) {
+              <span class="error-message">
+              Tagline cannot be longer than 50 characters
+            </span>
+            }
           </div>
         </div>
 
         <div class="session-game-row">
+          @let gameSystem = sessionForm.controls.game_system;
+          @let gameType = sessionForm.controls.game_type;
           <div class="session-field">
             <label for="game-system">
               Game system:
@@ -63,11 +82,16 @@
               type="button"
               (click)="openGameSystemChoice()"
             >
-        <span id="game-system-value">
-          {{ sessionForm.controls.game_system.value || 'Choose a game system' }}
-        </span>
+              <span id="game-system-value">
+                {{ sessionForm.controls.game_system.value || 'Choose a game system' }}
+              </span>
               <span aria-hidden="true">›</span>
             </button>
+            @if (gameSystem.touched && gameSystem.hasError('required')){
+              <span class="error-message">
+                Game system is required
+              </span>
+            }
           </div>
 
           <div class="session-field">
@@ -80,6 +104,11 @@
                 <option [value]="gameMode">{{ gameMode }}</option>
               }
             </select>
+            @if (gameType.touched && gameType.hasError('required')){
+              <span class="error-message">
+                Session type is required
+              </span>
+            }
           </div>
         </div>
 
@@ -124,6 +153,7 @@
         <h2>Session schedule</h2>
 
         <div class="session-schedule-row">
+          @let language = sessionForm.controls.language;
           <div class="session-field">
             <label for="language">
               Language:
@@ -135,6 +165,12 @@
               type="text"
               placeholder="Language"
             >
+
+            @if (language.touched && language.invalid) {
+              <span class="error-message">
+                Language is required
+              </span>
+            }
           </div>
 
           <div class="session-field">
@@ -151,18 +187,44 @@
         </div>
 
         <div class="session-field-players-limit">
+          @let minPlayers = sessionForm.controls.min_players;
+          @let maxPlayers = sessionForm.controls.max_players;
           <div class="session-field">
             <label for="min-players">Min players</label>
-            <input id="min-players" type="number" formControlName="min_players" min="1" placeholder="min">
+            <input id="min-players" type="number" formControlName="min_players" min="1" placeholder="min" (blur)="floorPlayerCount(minPlayers)">
+            @if (minPlayers.touched && minPlayers.invalid) {
+              <span class="error-message">
+                @if (minPlayers.hasError('required')){
+                  Minimum number of players is required
+                } @else if (minPlayers.hasError('min')){
+                  Minimum number of players must be at least 1
+                }
+              </span>
+            }
           </div>
 
           <div class="session-field">
             <label for="max-players">Max players</label>
-            <input id="max-players" type="number" formControlName="max_players" min="1" placeholder="max">
+            <input id="max-players" type="number" formControlName="max_players" min="1" placeholder="max" (blur)="floorPlayerCount(maxPlayers)">
+            @if (maxPlayers.touched && maxPlayers.invalid){
+              <span class="error-message">
+                @if (maxPlayers.hasError('required')){
+                  Maximum number of players is required
+                } @else if (maxPlayers.hasError('min')){
+                  Maximum number of players must be at least 1
+                }
+              </span>
+            }
           </div>
+
+          @if ((minPlayers.touched || maxPlayers.touched) && sessionForm.hasError('invalidMinMax')) {
+            <span class="error-message">
+              Maximum number of players must be greater than minimum
+            </span>
+          }
+
         </div>
       </section>
-
     </div>
 
 <!-- ta część schowana bo lista graczy jest bez sensu z punktu widzenia formularza tworzenia sesji ale jak juz zostalo zrobione to szkoda usuwac i bylo na figmie-->
@@ -232,6 +294,12 @@
     <button type="submit" class="create-session-submit" [disabled]="isSubmitting">
       Create Session
     </button>
+
+    @if (submitError) {
+      <span class="error-message submit-error">
+        {{ submitError }}
+      </span>
+    }
   </form>
 
   <div class="create-session-side-space" aria-hidden="true"></div>

@@ -24,7 +24,6 @@ public sealed class SessionCreateRequestDto : ValidatableDtoBase
     public int MaximalPlayers { get; set; }
     [Required] 
     public string GameLanguage { get; set; } = null!;
-    [Required]
     public string GameDescription { get; set; } = null!;
     [JsonConverter(typeof(CustomJsonDateTimeConverter))]
     public DateTime? NextSessionDate { get; set; }

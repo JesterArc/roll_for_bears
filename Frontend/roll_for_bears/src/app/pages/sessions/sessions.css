@@ -90,6 +90,11 @@
   border-color: var(--rfb-border-purple);
 }
 
+.sessions-row-card:focus-visible {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
 .session-row-title-mode {
   margin: 0;
   font-size: 16px;

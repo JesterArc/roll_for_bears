@@ -34,6 +34,7 @@
   color: var(--rfb-primary-text);
   font-weight: bold;
   margin-left: 10px;
+  white-space: nowrap;
 }
 
 .create-dropdown {
@@ -188,4 +189,21 @@
 .profile-button:hover .navbar-icon,
 .logout-button:hover .navbar-icon {
   background-color: var(--rfb-purple-soft-text);
+}
+
+
+.logo-short{
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .logo-full {
+    display: none;
+  }
+
+  .logo-short {
+    display: inline;
+    margin-left: 0;
+    font-size: 28px;
+  }
 }

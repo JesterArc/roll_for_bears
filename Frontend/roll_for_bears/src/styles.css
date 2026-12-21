@@ -20,6 +20,8 @@
   --rfb-secondary-text: #b4b4b4;
   --rfb-purple-soft-text: #baa7ff;
   --rfb-primary-for-purple-components-text: #ffffff;
+
+  --rfb-error-message: #ff9592;
 }
 
 html,

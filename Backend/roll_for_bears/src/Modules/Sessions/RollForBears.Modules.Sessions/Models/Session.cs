@@ -20,7 +20,7 @@ public partial class Session
     public required string GameLanguage { get; set; } = null!;
     public required Guid OwnerUuid { get; set; }
     [MaxLength(1024)]
-    public required string SessionDescription { get; set; } = null!;
+    public string SessionDescription { get; set; } = null!;
     public DateTime? NextSessionDate { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime LastUpdatedAt { get; set; }

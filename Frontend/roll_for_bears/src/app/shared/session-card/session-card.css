@@ -1,0 +1,31 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.session-card {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
+  border-left: 3px solid var(--rfb-border-purple);
+}
+
+.session-card:hover {
+  border-color: var(--rfb-border-purple);
+}
+
+.session-card-title {
+  margin: 0;
+  color: var(--rfb-primary-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.session-card-info,
+.session-card-date {
+  margin: 0;
+  color: var(--rfb-secondary-text);
+  font-size: 14px;
+}

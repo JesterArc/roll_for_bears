@@ -1,0 +1,92 @@
+<app-nav-bar></app-nav-bar>
+
+<main class="profile-page">
+
+  <header class="profile-header">
+
+    <div class="profile-user">
+      <span class="profile-avatar" aria-hidden="true"></span>
+      <h2> {{ username }} </h2>
+    </div>
+
+    <div class="profile-actions">
+      <button
+        type="button"
+        class="edit-profile-button"
+      >
+        <span class="edit-profile-icon" aria-hidden="true"></span>
+        Edit profile
+      </button>
+
+      <button
+        type="button"
+        class="profile-settings-button"
+      >
+        <span class="profile-settings-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+  <div class="profile-content">
+    <section class="profile-sections">
+
+      <nav class="profile-tabs">
+        @for (tab of tabs; track tab){
+          <button
+            type="button"
+            class="profile-tab-button"
+            [class.active]="activeTab === tab"
+            (click)="activeTab = tab"
+          >
+            {{ tab }}
+          </button>
+        }
+      </nav>
+
+      <div class="profile-tab-content">
+        @switch (activeTab) {
+          @case ("Sessions") {
+            <h3>My sessions:</h3>
+
+            <div class="profile-list">
+              @if (loadingSessions){
+                <p>Loading sessions...</p>
+              } @else if (sessionsError) {
+                <p>Could not load sessions</p>
+              } @else {
+                @for (session of sessions; track session.id){
+                  <app-session-card [session]="session" [routerLink]="['/session-details', session.id]"></app-session-card>
+                }
+                @empty {
+                  <p class="profile-list-empty">U haven't joined any session yet!</p>
+                }
+              }
+
+            </div>
+          }
+          @case ("Reviews"){
+            <h3>My reviews:</h3>
+
+            <div class="profile-list">
+              @for (review of reviews; track review.id){
+                <app-review-card [review]="review"></app-review-card>
+              } @empty {
+                <p class="profile-list-empty">
+                  You haven't received any reviews yet.
+                </p>
+              }
+            </div>
+          }
+          @case ("Creations"){
+            <h3>My creations</h3>
+          }
+          @case ("NPCs"){
+            <h3>My character-sheets</h3>
+          }
+        }
+      </div>
+    </section>
+
+    <app-friends-list [friends]="friends"></app-friends-list>
+  </div>
+</main>

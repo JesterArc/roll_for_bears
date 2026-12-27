@@ -1,0 +1,46 @@
+<section class="friends-list">
+  <h3>Friends ({{ friends.length }})</h3>
+  @for (friend of friends; track friend.uuid){
+    <div class="friend-row">
+      <span class="friend-avatar" aria-hidden="true"></span>
+
+      <span class="friend-name">
+        {{ friend.username }}
+      </span>
+
+      <div class="friend-actions">
+
+        <button
+          type="button"
+          aria-label="message-button"
+        >
+          <span class="message-icon"></span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="options-button"
+        >
+          <span class="options-icon"></span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="remove-button"
+        >
+          <span class="remove-icon"></span>
+        </button>
+
+      </div>
+    </div>
+  } @empty {
+    <p class="friends-list-empty">You dont have friends yet</p>
+  }
+
+  <button
+    type="button"
+    class="add-friend-button"
+  >
+    Add friend <span class="add-friend-icon" aria-hidden="true"></span>
+  </button>
+</section>

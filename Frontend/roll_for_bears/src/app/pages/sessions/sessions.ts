@@ -6,9 +6,11 @@ import { SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionInfo } from '../../shared/session-info/session-info';
 import { SessionsService } from '../../Services/SessionsService';
 import { ChangeDetectorRef } from '@angular/core';
+import { SessionCard } from '../../shared/session-card/session-card';
+import { SessionMapper } from '../../shared/mappers/sessionMapper';
 
 @Component({
-  imports: [NavBar, SessionInfo],
+  imports: [NavBar, SessionInfo, SessionCard],
   selector: 'app-sessions',
   styleUrl: './sessions.css',
   templateUrl: './sessions.html',
@@ -59,18 +61,7 @@ export class Sessions {
   loadPage(page: number): void {
     this._sessionsService.getSessions(page,10).subscribe({
       next: sessions => {
-        const list = sessions.map(session => ({
-          id: session.uuid,
-          name: session.name,
-          gameMode: session.gameType,
-          description: session.tagline ?? '',
-          playerSlots: `${session.numberOfPlayers}/${session.maximalPlayers}`,
-          language: session.gameLanguage,
-          date: session.nextSessionDate ?? '-',
-          gameSystem: session.gameSystem
-        }));
-
-        this.otherSessions = list;
+        this.otherSessions = sessions.map(SessionMapper.toSessionDto);
         this.cdr.markForCheck();
       },
     });

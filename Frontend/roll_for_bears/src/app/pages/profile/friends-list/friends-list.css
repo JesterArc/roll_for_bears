@@ -1,0 +1,122 @@
+:host {
+  display: block;
+}
+
+.friends-list {
+  padding: 18px;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 8px;
+}
+
+.friends-list h3 {
+  margin-bottom: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--rfb-border-grey);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.friend-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 45px;
+}
+
+.friend-avatar {
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  background-color: var(--rfb-primary-text);
+  mask: url("/profile-round-1342-svgrepo-com.svg") center / contain no-repeat;
+}
+
+.friend-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.friend-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.friend-actions button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 32px;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  border-radius: 8px;
+
+}
+
+.friend-actions button:hover {
+  background-color: var(--rfb-button-background-hover);
+}
+
+.friend-actions button span {
+  width: 18px;
+  height: 18px;
+  background-color: var(--rfb-primary-text);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+
+.message-icon {
+  mask-image: url("/message-square-dots-svgrepo-com.svg")
+}
+
+.options-icon {
+  mask-image: url("/options-vertical-svgrepo-com.svg")
+}
+
+.friend-actions button .remove-icon {
+  background-color: var(--rfb-error-message);
+  mask-image: url("/delete-2-svgrepo-com.svg")
+}
+
+.add-friend-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: 40px;
+  margin-top: 16px;
+  background-color: var(--rfb-soft-purple);
+  color: var(--rfb-purple-soft-text);
+  border: 1px solid var(--rfb-border-purple);
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.add-friend-icon {
+  width: 18px;
+  height: 18px;
+  background-color: var(--rfb-purple-soft-text);
+  mask: url("/plus-svgrepo-com-2.svg") center / contain no-repeat;
+}
+
+.add-friend-button:hover {
+  background-color: var(--rfb-soft-purple-hover);
+}
+
+
+.friends-list-empty {
+  margin: 20px 0;
+  text-align: center;
+  color: var(--rfb-secondary-text);
+  font-size: 14px;
+}
+

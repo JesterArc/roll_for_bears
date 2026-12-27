@@ -6,13 +6,13 @@ import { SessionDto } from '../../shared/dtos/SessionDto';
 import { SessionPlayerDto, SessionRole } from '../../shared/dtos/session-player.dto';
 import { SessionPlayer } from './session-player/session-player';
 import { SessionReviewDto } from '../../shared/dtos/session-review.dto';
-import { SessionReview } from './session-review/session-review';
+import { ReviewCard } from '../../shared/review-card/review-card';
 import { ActivatedRoute } from '@angular/router';
 import { SessionsService } from '../../Services/SessionsService';
 import { Subscription } from 'rxjs';
 
 @Component({
-  imports: [NavBar, SessionInfo, SessionPlayer, SessionReview],
+  imports: [NavBar, SessionInfo, SessionPlayer, ReviewCard],
   selector: 'app-session-details',
   styleUrl: './session-details.css',
   templateUrl: './session-details.html',

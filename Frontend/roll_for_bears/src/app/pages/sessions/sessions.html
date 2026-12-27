@@ -19,25 +19,12 @@
         <div class="sessions-list">
           @for (session of recomendations; track session.id){
             <div class="sessions-list-row">
-              <div
-                class="sessions-row-card"
+              <app-session-card
+                [session]="session"
                 role="button"
                 tabindex="0"
-                aria-haspopup="dialog"
                 (click)="openSessionInfo(session)"
-              >
-                <h3 class="sessions-row-title-mode">
-                  {{ session.name }} ({{ session.gameMode }})
-                </h3>
-
-                <p class="sessions-row-info">
-                  {{ session.description }} | player slots: {{ session.playerSlots }} | {{ session.language }}
-                </p>
-
-                <time class="session-row-date">
-                  {{ session.date }}
-                </time>
-              </div>
+              ></app-session-card>
 
               <button class="sessions-row-request" type="button" (click)="openSessionInfo(session)">
                 Send Request
@@ -55,25 +42,12 @@
       <div class="sessions-list">
         @for (session of otherSessions; track session.id){
           <div class="sessions-list-row">
-            <div
-              class="sessions-row-card"
+            <app-session-card
+              [session]="session"
               role="button"
               tabindex="0"
-              aria-haspopup="dialog"
               (click)="openSessionInfo(session)"
-            >
-              <h3 class="sessions-row-title-mode">
-                {{ session.name }} ({{ session.gameMode }})
-              </h3>
-
-              <p class="sessions-row-info">
-                {{ session.description }} | player slots: {{ session.playerSlots }} | {{ session.language }}
-              </p>
-
-              <time class="session-row-date">
-                {{ session.date }}
-              </time>
-            </div>
+            ></app-session-card>
 
             <button class="sessions-row-request" type="button" (click)="openSessionInfo(session)">
               Send Request

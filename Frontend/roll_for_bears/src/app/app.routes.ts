@@ -8,6 +8,7 @@ import { Sessions } from './pages/sessions/sessions';
 import { CreateSession } from './pages/create-session/create-session';
 import { SessionDetails } from './pages/session-details/session-details';
 import { ChooseGameSystem } from './pages/create-session/choose-game-system/choose-game-system';
+import { Profile } from './pages/profile/profile';
 
 export const routes: Routes = [
   {
@@ -50,5 +51,9 @@ export const routes: Routes = [
   {
     path: 'create-session/game-system',
     component: ChooseGameSystem
+  },
+  {
+    path: 'profile',
+    component: Profile
   }
 ];

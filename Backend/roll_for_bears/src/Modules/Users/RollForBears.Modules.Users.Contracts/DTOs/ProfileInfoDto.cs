@@ -11,7 +11,7 @@ public sealed record ProfileInfoDto
     public Guid ProfileUuid { get; set; }
     [Required] 
     public string Username { get; set; } = null!;
-    public byte[] ProfilePicture { get; set; } = null!;
+    public byte[]? ProfilePicture { get; set; }
     [Required]
     [MinLength(7)][MaxLength(7)]
     public string BannerColor { get; set; } = "#FFFFFF";

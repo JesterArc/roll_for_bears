@@ -39,59 +39,84 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
     public async Task RegisterAsync(RegisterRequestDto request, CancellationToken cancellationToken)
     {
         var emailExists = await _dbContext.Accounts.AnyAsync(a => a.Email == request.Email, cancellationToken);
-
         if (emailExists)
         {
-            throw new InvalidOperationException("Email already exists");
+            throw new BadRequestException("Email already exists");
         }
-
         var usernameExist = await _dbContext.Accounts.AnyAsync(a => a.Username == request.Username, cancellationToken);
-
         if (usernameExist)
         {
-            throw new InvalidOperationException("Username already exists");
+            throw new BadRequestException("Username already exists");
         }
-
+        ValidateDto(request);
         var hash = _passwordHasher.Hash(request.Password);
-
+        var time = DateTime.UtcNow;
         var account = new Account
         {
             Uuid = Guid.NewGuid(),
             HashWord = hash,
             Email = request.Email,
-            CreatedAt = DateOnly.FromDateTime(DateTime.UtcNow),
-            StatusChangedAt = DateTime.UtcNow,
+            CreatedAt = DateOnly.FromDateTime(time),
+            StatusChangedAt = time,
             Status = AccountStatus.Pending,
             Username = request.Username
         };
-
+        var cosmetics = new AccountCosmetics
+        {
+            Account = account,
+            AccountUuid = account.Uuid,
+            BannerColor = "#FFFFFF",
+            CosmeticUuid = Guid.NewGuid(),
+            ProfilePicture = null
+        };
         await _dbContext.Accounts.AddAsync(account, cancellationToken);
+        await _dbContext.AccountCosmetics.AddAsync(cosmetics, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<LoginResultDto?> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken)
+    public async Task<LoginResultDto> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken)
     {
-        var account = await _dbContext.Accounts.AsNoTracking()
-            .SingleOrDefaultAsync(a => a.Username == request.Username, cancellationToken);
+        var account = await _dbContext.Accounts.SingleOrDefaultAsync(a => a.Username == request.Username, cancellationToken);
 
         if (account == null)
-            return null;
+        {
+            throw new UnauthorizedAccessCustomException("Username or password is incorrect");
+        }
 
         var passwordCorrect = _passwordHasher.Verify(request.Password, account.HashWord);
 
         if (!passwordCorrect)
-            return null;
+        {
+            throw new UnauthorizedAccessCustomException("Username or password is incorrect");
+        }
 
+        switch (account.Status)
+        {
+            case AccountStatus.Suspended:
+                throw new UnauthorizedAccessException("Account is currently suspended");
+            case AccountStatus.Banned:
+                throw new UnauthorizedAccessException("Account is banned");
+            case AccountStatus.Pending:
+                // TODO: possibly replace this
+                account.Status = AccountStatus.Active;
+                account.StatusChangedAt = DateTime.UtcNow;
+                break;
+            case AccountStatus.Active:
+            default:
+                break;
+        }
+        
         var jwtToken = _jwtTokenGenerator.Generate(account.Uuid, account.Username!);
 
         var refreshToken = _refreshTokenGenerator.Generate();
-
+        
         await AddRefreshTokenToDb(refreshToken, account.Uuid, cancellationToken);
-
+        // just in case, will delete if it turns to be redundant
+        await _dbContext.SaveChangesAsync(cancellationToken);
         return new LoginResultDto(account.Uuid, account.Username!, jwtToken, refreshToken);
     }
 
-    public async Task<LoginResultDto?> RefreshTokenAsync(string tokenRequest, CancellationToken cancellationToken)
+    public async Task<LoginResultDto> RefreshTokenAsync(string tokenRequest, CancellationToken cancellationToken)
     {
         var hash = _refreshTokenGenerator.Hash(tokenRequest);
 
@@ -101,7 +126,8 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         var currentTime = DateTime.UtcNow;
         if (refreshToken == null)
         {
-            return null;
+            //TODO: what message to put here
+            throw new UnauthorizedAccessCustomException("");
         }
 
         if (refreshToken.RevokedAt != null)
@@ -117,25 +143,27 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
 
             await _dbContext.SaveChangesAsync(cancellationToken);
 
-            return null;
+            //TODO: what message to put here
+            throw new UnauthorizedAccessCustomException("");
         }
 
         if (refreshToken.ExpiresAt <= DateTime.UtcNow)
         {
-            return null;
+            //TODO: what message to put here
+            throw new UnauthorizedAccessCustomException("");
         }
 
         currentTime = DateTime.UtcNow;
 
         var newJwtToken = _jwtTokenGenerator.Generate(refreshToken.AccountId, refreshToken.Account.Username!);
         var newRefreshToken = _refreshTokenGenerator.Generate();
-        var newRTHash = _refreshTokenGenerator.Hash(newRefreshToken);
+        var newTokenHash = _refreshTokenGenerator.Hash(newRefreshToken);
 
         var refreshTokenRecord = new RefreshToken
         {
             Uuid = Guid.NewGuid(),
             AccountId = refreshToken.AccountId,
-            TokenHash = newRTHash,
+            TokenHash = newTokenHash,
             CreatedAt = currentTime,
             ExpiresAt = currentTime.AddHours(48),
             RevokedAt = null,

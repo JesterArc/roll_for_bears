@@ -1,4 +1,5 @@
 using DotNetEnv;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using roll_for_bears.Database;
 using RollForBears.Api;
@@ -39,6 +40,29 @@ builder.Services.AddCors(options =>
         policy.AllowAnyMethod();
         policy.AllowCredentials();
     });
+});
+
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var problemDetails = new ValidationProblemDetails
+        {
+            Title = "Invalid input",
+            Status = StatusCodes.Status400BadRequest,
+            Detail = "One or more validation errors occurred."
+        };
+
+        foreach (var entry in context.ModelState)
+        {
+            if (entry.Value.Errors.Count > 0)
+            {
+                problemDetails.Errors.Add(entry.Key, entry.Value.Errors.Select(e => e.ErrorMessage).ToArray());
+            }
+        }
+
+        return new BadRequestObjectResult(problemDetails);
+    };
 });
 
 var app = builder.Build();

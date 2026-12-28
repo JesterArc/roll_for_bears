@@ -33,11 +33,6 @@ public sealed class UsersController : ControllerBase
     {
         cancellationToken.ThrowIfCancellationRequested();
         var result = await _usersApi.LoginAsync(request, cancellationToken);
-        if (result == null)
-        {
-            return Unauthorized();
-        }
-        
         AddRefreshTokenCookie(result.RefreshToken);
         
         return Ok(new
@@ -55,15 +50,8 @@ public sealed class UsersController : ControllerBase
         var token = Request.Cookies["refreshToken"];
         if (string.IsNullOrEmpty(token))
             return Unauthorized();
-        
         var result = await _usersApi.RefreshTokenAsync(token, cancellationToken);
-        if (result == null)
-        {
-            return Unauthorized();
-        }
-        
         AddRefreshTokenCookie(result.RefreshToken);
-        
         return Ok(result);
     }
 
@@ -73,7 +61,9 @@ public sealed class UsersController : ControllerBase
         cancellationToken.ThrowIfCancellationRequested();
         var token = Request.Cookies["refreshToken"];
         if (!string.IsNullOrEmpty(token))
+        {
             await _usersApi.LogoutAsync(token, cancellationToken);
+        }
         
         Response.Cookies.Delete("refreshToken",
                 new CookieOptions
@@ -97,7 +87,7 @@ public sealed class UsersController : ControllerBase
         if (!Guid.TryParse(userUuid, out var targetUserUuid)) return BadRequest("Invalid user identifier");
         var result = await _usersApi.GetProfileInfoAsync(targetUserUuid, cancellationToken);
         return Ok(result);
-        // return File(result.ProfilePicture, "image/png", "test.png");
+        // return File(result.ProfilePicture ?? [], "image/png", "test.png");
     }
 
     [HttpPut("picture")]

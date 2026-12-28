@@ -53,7 +53,7 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
 
         if (friendRequest == null)
         {
-            throw new BadRequestException("Friend request not found");
+            throw new NotFoundException("Friend request not found");
         }
 
         if (friendRequest.UserUuid == userUuid)
@@ -79,7 +79,7 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
 
         if (friendRequest == null)
         {
-            throw new BadRequestException("Friend request not found");
+            throw new NotFoundException("Friend request not found");
         }
         
         _dbContext.Friends.Remove(friendRequest);

@@ -12,7 +12,7 @@ namespace RollForBears.Modules.Users.Controllers;
 public sealed class UsersController : ControllerBase
 {
     private readonly IUsersApi _usersApi;
-
+    private const long MaxFileSize = 3 * 1024 * 1024;
     public UsersController(IUsersApi usersApi)
     {
         _usersApi = usersApi;
@@ -97,6 +97,28 @@ public sealed class UsersController : ControllerBase
         if (!Guid.TryParse(userUuid, out var targetUserUuid)) return BadRequest("Invalid user identifier");
         var result = await _usersApi.GetProfileInfoAsync(targetUserUuid, cancellationToken);
         return Ok(result);
+        // return File(result.ProfilePicture, "image/png", "test.png");
+    }
+
+    [HttpPut("picture")]
+    [RequestSizeLimit(MaxFileSize + 64 * 1024)]
+    public async Task<IActionResult> UploadProfilePicture([FromForm] IFormFile file,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = GetUuidIfLoggedIn();
+        await _usersApi.UploadProfilePictureAsync(user, file, cancellationToken);
+        return Ok("Profile picture updated successfully");
+    }
+
+    [HttpPut("banner")]
+    public async Task<IActionResult> ChangeBannerColor([FromBody] BannerColorDto bannerColor,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var user = GetUuidIfLoggedIn();
+        await _usersApi.ChangeBannerColorAsync(user, bannerColor, cancellationToken);
+        return Ok("Banner color updated successfully");
     }
     
     private void AddRefreshTokenCookie(string token)

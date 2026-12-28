@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using RollForBears.Modules.Shared_Kernel;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
@@ -16,7 +17,16 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
     private readonly PasswordHasher _passwordHasher;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
     private readonly RefreshTokenGenerator _refreshTokenGenerator;
-
+    
+    private const long MaxFileSize = 3 * 1024 * 1024;
+    private static readonly Dictionary<string, byte[]> AcceptedFileSignatures =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = [0xFF, 0xD8, 0xFF],
+            [".jpeg"] = [0xFF, 0xD8, 0xFF],
+            [".png"] =  [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A]
+        };
+    
     public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator,
         RefreshTokenGenerator refreshTokenGenerator)
     {
@@ -203,19 +213,180 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
 
     public async Task<ProfileInfoDto> GetProfileInfoAsync(Guid userUuid, CancellationToken cancellationToken)
     {
-        var username = await _dbContext.Accounts.AsNoTracking().Where(ac => ac.Uuid == userUuid)
-            .Select(ac => ac.Username).FirstAsync(cancellationToken);
-
-        if (username != null)
+        var username = await _dbContext.Accounts
+            .AsNoTracking().Where(ac => ac.Uuid == userUuid)
+            .Select(ac => ac.Username).FirstOrDefaultAsync(cancellationToken);
+        if (username == null)
         {
-            return new ProfileInfoDto
-            {
-                ProfileUuid = userUuid,
-                Username = username
-            };
+            throw new NotFoundException("User not found");
         }
-        throw new NotFoundException("User not found");
+        var cosmetics = await GetProfileCosmeticsAsync(userUuid, cancellationToken);
+        return new ProfileInfoDto
+        {
+            ProfileUuid = userUuid,
+            Username = username,
+            BannerColor = cosmetics.BannerColor,
+            ProfilePicture = cosmetics.ProfilePicture
+        };
     }
+
+    public async Task<(bool, string)> IsFileValidAsync(IFormFile file, CancellationToken cancellationToken)
+    {
+        if (file.Length == 0)
+        {
+            return await Task.FromResult((false, "File is empty"));
+        }
+        var extension = Path.GetExtension(file.FileName);
+
+        if (string.IsNullOrWhiteSpace(extension))
+        {
+            return await Task.FromResult((false, "Missing extension"));
+        }
+
+        if (!AcceptedFileSignatures.TryGetValue(extension, out var signature))
+        {
+            return await Task.FromResult((false, "File signature not accepted"));
+        }
+
+        if (file.Length < signature.Length)
+        {
+            return await Task.FromResult((false, "Invalid file"));
+        }
+        
+        var header = new byte[signature.Length];
+        
+        await using var stream = file.OpenReadStream();
+
+        var totalRead = 0;
+
+        while (totalRead < header.Length)
+        {
+            var bytesRead = await stream.ReadAsync(
+                header.AsMemory(totalRead),
+                cancellationToken);
+
+            if (bytesRead == 0)
+                return await Task.FromResult((false, "Invalid file"));
+
+            totalRead += bytesRead;
+        }
+
+        if (header.SequenceEqual(signature))
+        {
+            return await Task.FromResult((true, ""));
+        }
+        
+        return await Task.FromResult((false, "Invalid file"));
+    }
+
+    public async Task UploadProfilePictureAsync(Guid userUuid, IFormFile file, CancellationToken cancellationToken)
+    {
+        var fileValid = await IsFileValidAsync(file, cancellationToken);
+        if (!fileValid.Item1)
+        {
+            throw new BadRequestException($"{fileValid.Item2}");
+        }
+        using var memoryStream = new MemoryStream();
+        await file.CopyToAsync(memoryStream, cancellationToken);
+        if (memoryStream.Length > MaxFileSize)
+        {
+            // Fails if file is greater than 3 MB
+            throw new BadRequestException("File too big");
+        }
+        var cosmetics = await _dbContext.AccountCosmetics
+            .Where(ac => ac.AccountUuid == userUuid)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (cosmetics == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+        var bytes = memoryStream.ToArray();
+        cosmetics.ProfilePicture = bytes;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task ChangeBannerColorAsync(Guid userUuid, BannerColorDto hexcode, CancellationToken cancellationToken)
+    {
+        ValidateDto(hexcode);
+        var cosmetics = await _dbContext.AccountCosmetics
+            .Where(ac => ac.AccountUuid == userUuid)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (cosmetics == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+        cosmetics.BannerColor = hexcode.BannerColor;
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<byte[]> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken)
+    {
+        var photo = await _dbContext.AccountCosmetics
+            .AsNoTracking().Where(ac => ac.AccountUuid == userUuid)
+            .Select(ac => ac.ProfilePicture)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (photo == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+        return photo;
+    }
+
+    public async Task<ProfileCosmeticsDto> GetProfileCosmeticsAsync(Guid userUuid, CancellationToken cancellationToken)
+    {
+        var cosmetics = await _dbContext.AccountCosmetics
+            .AsNoTracking().Where(ac => ac.AccountUuid == userUuid)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (cosmetics == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+        return new ProfileCosmeticsDto
+        {
+            BannerColor = cosmetics.BannerColor,
+            ProfilePicture = cosmetics.ProfilePicture
+        };
+    }
+
+    public async Task<Dictionary<Guid, ProfileCosmeticsDto>> GetMultipleProfileCosmeticsAsync(List<Guid> userUuids, CancellationToken cancellationToken)
+    {
+        if (userUuids.Count == 0)
+        {
+            return new Dictionary<Guid, ProfileCosmeticsDto>();
+        }
+        var cosmetics = await _dbContext.AccountCosmetics
+            .AsNoTracking().Where(ac => userUuids.Contains(ac.AccountUuid))
+            .ToListAsync(cancellationToken);
+        if (cosmetics == null || cosmetics.Count == 0)
+        {
+            throw new NotFoundException("Users not found");
+        }
+        var dict = cosmetics.ToDictionary(ac => ac.AccountUuid, ac => new ProfileCosmeticsDto
+        {
+            BannerColor = ac.BannerColor, ProfilePicture = ac.ProfilePicture
+        });
+        return dict;
+    }
+
+    public async Task<List<ProfileInfoDto>> GetProfileInfosAsync(List<Guid> userUuids, CancellationToken cancellationToken)
+    {
+        var usernames = await GetUsernamesAsync(userUuids, cancellationToken);
+        if (usernames == null || usernames.Count == 0)
+        {
+            throw new NotFoundException("Users not found");
+        }
+        var cosmetics = await _dbContext.AccountCosmetics
+            .AsNoTracking().Where(ac => userUuids.Contains(ac.AccountUuid))
+            .ToListAsync(cancellationToken);
+        return cosmetics.Select(c => new ProfileInfoDto
+        {
+            ProfileUuid = c.AccountUuid,
+            Username = usernames[c.AccountUuid],
+            BannerColor = c.BannerColor,
+            ProfilePicture = c.ProfilePicture
+        }).ToList();
+    }
+
 
     public async Task CheckIfUserExistsAsync(Guid userUuid, CancellationToken cancellationToken,
         string errorMessage = "User not found")

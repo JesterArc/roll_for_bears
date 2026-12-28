@@ -156,7 +156,8 @@ public partial class UsersDbContext : DbContext
 
             entity.Property(e => e.ProfilePicture)
                 .HasColumnName("profile_picture")
-                .HasColumnType("bytea");
+                .HasColumnType("bytea")
+                .IsRequired(false);
             
             entity.Property(e => e.BannerColor)
                 .HasColumnName("banner_color")

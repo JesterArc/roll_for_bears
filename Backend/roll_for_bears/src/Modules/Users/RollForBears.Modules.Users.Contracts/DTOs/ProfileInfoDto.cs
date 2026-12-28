@@ -11,6 +11,8 @@ public sealed record ProfileInfoDto
     public Guid ProfileUuid { get; set; }
     [Required] 
     public string Username { get; set; } = null!;
-    //TODO: add profile picture support
-    // public byte[] profilePicture {get; set;};
+    public byte[] ProfilePicture { get; set; } = null!;
+    [Required]
+    [MinLength(7)][MaxLength(7)]
+    public string BannerColor { get; set; } = "#FFFFFF";
 }

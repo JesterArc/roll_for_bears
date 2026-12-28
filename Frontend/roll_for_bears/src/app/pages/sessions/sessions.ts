@@ -39,6 +39,7 @@ export class Sessions {
 
   openSessionInfo(session: SessionDto): void {
     this.selectedSession = session;
+    this.cdr.detectChanges();
     this.sessionDialog.nativeElement.showModal();
   }
 

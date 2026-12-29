@@ -379,26 +379,6 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         };
     }
 
-    public async Task<Dictionary<Guid, ProfileCosmeticsDto>> GetMultipleProfileCosmeticsAsync(List<Guid> userUuids, CancellationToken cancellationToken)
-    {
-        if (userUuids.Count == 0)
-        {
-            return new Dictionary<Guid, ProfileCosmeticsDto>();
-        }
-        var cosmetics = await _dbContext.AccountCosmetics
-            .AsNoTracking().Where(ac => userUuids.Contains(ac.AccountUuid))
-            .ToListAsync(cancellationToken);
-        if (cosmetics == null || cosmetics.Count == 0)
-        {
-            throw new NotFoundException("Users not found");
-        }
-        var dict = cosmetics.ToDictionary(ac => ac.AccountUuid, ac => new ProfileCosmeticsDto
-        {
-            BannerColor = ac.BannerColor, ProfilePicture = ac.ProfilePicture
-        });
-        return dict;
-    }
-
     public async Task<List<ProfileInfoDto>> GetProfileInfosAsync(List<Guid> userUuids, CancellationToken cancellationToken)
     {
         var usernames = await GetUsernamesAsync(userUuids, cancellationToken);
@@ -416,6 +396,25 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
             BannerColor = c.BannerColor,
             ProfilePicture = c.ProfilePicture
         }).ToList();
+    }
+
+    public async Task<Dictionary<Guid, UsernamePictureDto>> GetUsernamesAndPicturesAsync(List<Guid> userUuids, CancellationToken cancellationToken)
+    {
+        var usernames = await GetUsernamesAsync(userUuids, cancellationToken);
+        var pfp = await GetProfilePicturesAsync(userUuids, cancellationToken);
+
+        return userUuids.ToDictionary(id => id, id => new UsernamePictureDto
+        {
+            Username = usernames[id],
+            ProfilePicture = pfp[id]
+        });
+    }
+
+    public async Task<Dictionary<Guid, byte[]?>> GetProfilePicturesAsync(List<Guid> userUuids, CancellationToken cancellationToken)
+    {
+        return await _dbContext.AccountCosmetics.AsNoTracking()
+            .Where(ac => userUuids.Contains(ac.AccountUuid))
+            .ToDictionaryAsync(ac => ac.AccountUuid, ac => ac.ProfilePicture, cancellationToken);
     }
 
 

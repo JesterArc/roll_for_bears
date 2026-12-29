@@ -53,14 +53,14 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
             .ToListAsync(cancellationToken);
         var reviewersUuids = playerReviews.Select(pr => pr.ReviewerUuid).ToList();
         var usernames = await _usersApi.GetUsernamesAsync(reviewersUuids.Append(userUuid).ToList(), cancellationToken);
-        var creatorsCosmetics = await _usersApi.GetMultipleProfileCosmeticsAsync(
+        var creatorsCosmetics = await _usersApi.GetProfilePicturesAsync(
             reviewersUuids, cancellationToken);
         return playerReviews.Select(pr => new PlayerReviewDto
         {
             ReviewText = pr.ReviewText, StarScore = pr.StarScore, Title = pr.Title,
             ReviewerUuid = pr.ReviewerUuid, ReviewerUsername = usernames[pr.ReviewerUuid],
             RevieweeUuid = userUuid, RevieweeUsername = usernames[userUuid],
-            ProfilePicture = creatorsCosmetics[pr.RevieweeUuid].ProfilePicture
+            ProfilePicture = creatorsCosmetics[pr.RevieweeUuid]
         }).ToList();
     }
 

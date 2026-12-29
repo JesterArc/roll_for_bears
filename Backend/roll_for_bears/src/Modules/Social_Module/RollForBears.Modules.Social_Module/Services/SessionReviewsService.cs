@@ -81,11 +81,9 @@ public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var profileInfos = await _usersApi.GetProfileInfosAsync(
-            sessionReviews.Select(sr => sr.ReviewerUuid).ToList(), cancellationToken
-        );
-        var dict = profileInfos
-            .ToDictionary(p => p.ProfileUuid, p => new { p.Username, p.ProfilePicture });
+        var dict = await _usersApi.GetUsernamesAndPicturesAsync(
+            sessionReviews.Select(sr => sr.ReviewerUuid).ToList(), cancellationToken);
+        
         return sessionReviews.Select(sr => new SessionReviewDto
         {
             ReviewText = sr.ReviewText, StarScore = sr.StarScore, Title = sr.Title,

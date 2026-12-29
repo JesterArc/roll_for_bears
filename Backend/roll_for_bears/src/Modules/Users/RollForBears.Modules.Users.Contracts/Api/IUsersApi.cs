@@ -18,6 +18,7 @@ public interface IUsersApi
     Task ChangeBannerColorAsync(Guid userUuid, BannerColorDto hexcode, CancellationToken cancellationToken);
     Task <byte[]> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken);
     Task <ProfileCosmeticsDto> GetProfileCosmeticsAsync(Guid userUuid, CancellationToken cancellationToken);
-    Task <Dictionary<Guid, ProfileCosmeticsDto>> GetMultipleProfileCosmeticsAsync(List<Guid> userUuids, CancellationToken cancellationToken);
     Task <List<ProfileInfoDto>> GetProfileInfosAsync(List<Guid> userUuids, CancellationToken cancellationToken);
+    Task <Dictionary<Guid, UsernamePictureDto>> GetUsernamesAndPicturesAsync(List<Guid> userUuids, CancellationToken cancellationToken);
+    Task <Dictionary<Guid, byte[]?>> GetProfilePicturesAsync(List<Guid> userUuids, CancellationToken cancellationToken);
 }

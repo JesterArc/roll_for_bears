@@ -6,7 +6,7 @@ namespace RollForBears.Modules.Users.Contracts.DTOs;
 
 public partial class ProfileCosmeticsDto : ValidatableDtoBase
 {
-    public byte[] ProfilePicture { get; set; } = null!;
+    public byte[]? ProfilePicture { get; set; }
     [Required]
     [MinLength(7)][MaxLength(7)]
     public string BannerColor { get; set; } = "#FFFFFF";

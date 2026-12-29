@@ -6,7 +6,6 @@ using RollForBears.Modules.Sessions.Contracts.DTOs;
 
 using Microsoft.AspNetCore.Http;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
-using UnauthorizedAccessException = RollForBears.Modules.Shared_Kernel.Exceptions.UnauthorizedAccessException;
 
 namespace RollForBears.Modules.Sessions.Controllers;
 
@@ -198,7 +197,7 @@ public sealed class SessionsController : ControllerBase
         var uuid = Guid.Parse(User.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? Guid.Empty.ToString());
         if (uuid == Guid.Empty)
         {
-            throw new UnauthorizedAccessException("You are not logged in");
+            throw new UnauthorizedAccessCustomException("You are not logged in");
         }
         return uuid;
     }

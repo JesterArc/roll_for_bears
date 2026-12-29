@@ -40,11 +40,12 @@ public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
-        
+        var profilePicture = await _usersApi.GetProfilePictureAsync(userUuid, cancellationToken);
         return sessionReviews.Select(sr => new SessionReviewDto
         {
             ReviewText = sr.ReviewText, StarScore = sr.StarScore, Title = sr.Title,
             ReviewerUuid = userUuid, ReviewerUsername = username, SessionUuid = sr.SessionUuid,
+            ProfilePicture = profilePicture
         }).ToList();
     }
 
@@ -58,15 +59,16 @@ public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
         {
             throw new NotFoundException("Review not found");
         }
-        
+
         var attendanceCount = await _gameplayApi.GetAttendanceCountAsync(sessionReview.ReviewerUuid, sessionReview.SessionUuid, cancellationToken);
-        var username = await _usersApi.GetPlayerUsernameAsync(sessionReview.ReviewerUuid, cancellationToken) ?? "";
+        var profileInfo = await _usersApi.GetProfileInfoAsync(sessionReview.ReviewerUuid, cancellationToken);
 
         return new SessionSpecificReviewDto
         {
             ReviewText = sessionReview.ReviewText, StarScore = sessionReview.StarScore, Title = sessionReview.Title,
-            ReviewerUuid = sessionReview.ReviewerUuid, ReviewerUsername = username,
-            SessionUuid = sessionReview.SessionUuid, Attendance = attendanceCount
+            ReviewerUuid = sessionReview.ReviewerUuid, ReviewerUsername = profileInfo.Username,
+            SessionUuid = sessionReview.SessionUuid, Attendance = attendanceCount,
+            ProfilePicture = profileInfo.ProfilePicture
         };
     }
 
@@ -79,15 +81,16 @@ public class SessionReviewsService : ValidatingServiceBase, ISessionReviewsApi
             .Take(pageSize)
             .ToListAsync(cancellationToken);
 
-        var usernames = await _usersApi.GetUsernamesAsync(
+        var profileInfos = await _usersApi.GetProfileInfosAsync(
             sessionReviews.Select(sr => sr.ReviewerUuid).ToList(), cancellationToken
         );
-        
+        var dict = profileInfos
+            .ToDictionary(p => p.ProfileUuid, p => new { p.Username, p.ProfilePicture });
         return sessionReviews.Select(sr => new SessionReviewDto
         {
             ReviewText = sr.ReviewText, StarScore = sr.StarScore, Title = sr.Title,
-            ReviewerUuid = sr.ReviewerUuid, ReviewerUsername = usernames.GetValueOrDefault(sr.ReviewerUuid, ""), 
-            SessionUuid = sr.SessionUuid
+            ReviewerUuid = sr.ReviewerUuid, ReviewerUsername = dict[sr.ReviewerUuid].Username,
+            SessionUuid = sr.SessionUuid, ProfilePicture = dict[sr.ReviewerUuid].ProfilePicture
         }).ToList();
     }
 

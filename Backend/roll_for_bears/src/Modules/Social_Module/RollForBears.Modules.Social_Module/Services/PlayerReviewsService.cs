@@ -32,11 +32,13 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
             .ToListAsync(cancellationToken);
         var uuids = playerReviews.Select(pr => pr.RevieweeUuid).Append(userUuid).ToList();
         var usernames = await _usersApi.GetUsernamesAsync(uuids, cancellationToken);
+        var creatorsProfilePicture = await _usersApi.GetProfilePictureAsync(userUuid, cancellationToken);
         return playerReviews.Select(pr => new PlayerReviewDto
         {
             ReviewText = pr.ReviewText, StarScore = pr.StarScore, Title = pr.Title,
             ReviewerUuid = userUuid, ReviewerUsername = usernames[userUuid],
-            RevieweeUuid = pr.RevieweeUuid, RevieweeUsername = usernames[pr.RevieweeUuid]
+            RevieweeUuid = pr.RevieweeUuid, RevieweeUsername = usernames[pr.RevieweeUuid],
+            ProfilePicture = creatorsProfilePicture
         }).ToList();
     }
 
@@ -49,14 +51,16 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .ToListAsync(cancellationToken);
-        
-        var uuids = playerReviews.Select(pr => pr.ReviewerUuid).Append(userUuid).ToList();
-        var usernames = await _usersApi.GetUsernamesAsync(uuids, cancellationToken);
+        var reviewersUuids = playerReviews.Select(pr => pr.ReviewerUuid).ToList();
+        var usernames = await _usersApi.GetUsernamesAsync(reviewersUuids.Append(userUuid).ToList(), cancellationToken);
+        var creatorsCosmetics = await _usersApi.GetMultipleProfileCosmeticsAsync(
+            reviewersUuids, cancellationToken);
         return playerReviews.Select(pr => new PlayerReviewDto
         {
             ReviewText = pr.ReviewText, StarScore = pr.StarScore, Title = pr.Title,
             ReviewerUuid = pr.ReviewerUuid, ReviewerUsername = usernames[pr.ReviewerUuid],
-            RevieweeUuid = userUuid, RevieweeUsername = usernames[userUuid]
+            RevieweeUuid = userUuid, RevieweeUsername = usernames[userUuid],
+            ProfilePicture = creatorsCosmetics[pr.RevieweeUuid].ProfilePicture
         }).ToList();
     }
 
@@ -71,11 +75,13 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
         }
         var usernames = await _usersApi
             .GetUsernamesAsync([playerReview.ReviewerUuid, playerReview.RevieweeUuid], cancellationToken);
+        var profilePicture = await _usersApi.GetProfilePictureAsync(playerReview.ReviewerUuid, cancellationToken);
         return new PlayerReviewDto
         {
             ReviewText = playerReview.ReviewText, StarScore = playerReview.StarScore, Title = playerReview.Title,
             ReviewerUuid = playerReview.ReviewerUuid, ReviewerUsername = usernames[playerReview.ReviewerUuid],
-            RevieweeUuid = playerReview.RevieweeUuid, RevieweeUsername = usernames[playerReview.RevieweeUuid]
+            RevieweeUuid = playerReview.RevieweeUuid, RevieweeUsername = usernames[playerReview.RevieweeUuid],
+            ProfilePicture = profilePicture
         };
     }
     

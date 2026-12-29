@@ -10,7 +10,7 @@ public record ReviewDto
     public Guid ReviewerUuid { get; set; }
     [Required]
     public string ReviewerUsername { get; set; } = null!;
-    //public byte[] ProfilePicture { get; set; } = [];
+    public byte[]? ProfilePicture { get; set; }
 }
 
 public record PlayerReviewDto : ReviewDto

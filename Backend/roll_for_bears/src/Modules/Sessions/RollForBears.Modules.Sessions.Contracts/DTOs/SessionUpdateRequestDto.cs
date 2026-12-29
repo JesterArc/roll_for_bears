@@ -31,7 +31,22 @@ public sealed class SessionUpdateRequestDto : ValidatableDtoBase
 
     public override (bool, string) IsValidDto()
     {
-        //TODO: check if next session is in the future, check if minimal players is less than or equal to max
-        throw new NotImplementedException();
+        if (Tagline is { Length: > 50 })
+        {
+            return (false, "Tagline cannot exceed 50 characters");
+        }
+        if (NextSessionDate != null && NextSessionDate < DateTime.Now)
+        {
+            return (false, "Next session date cannot be set in the past");
+        }
+        if (MinimalPlayers < 1)
+        {
+            return (false, "Minimal players cannot be less than 1");
+        }
+        if (MaximalPlayers < MinimalPlayers)
+        {
+            return (false, "Maximal players cannot be less than minimal players");
+        }
+        return (true, "");
     }
 }

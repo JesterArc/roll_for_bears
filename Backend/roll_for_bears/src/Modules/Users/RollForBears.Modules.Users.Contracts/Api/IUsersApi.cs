@@ -16,6 +16,7 @@ public interface IUsersApi
     Task<(bool, string)> IsFileValidAsync(IFormFile file, CancellationToken cancellationToken);
     Task UploadProfilePictureAsync(Guid userUuid,  IFormFile file, CancellationToken cancellationToken);
     Task ChangeBannerColorAsync(Guid userUuid, BannerColorDto hexcode, CancellationToken cancellationToken);
+    Task ChangePasswordAsync(Guid userUuid, ChangePasswordDto passwordDto, CancellationToken cancellationToken);
     Task <byte[]> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken);
     Task <ProfileCosmeticsDto> GetProfileCosmeticsAsync(Guid userUuid, CancellationToken cancellationToken);
     Task <List<ProfileInfoDto>> GetProfileInfosAsync(List<Guid> userUuids, CancellationToken cancellationToken);

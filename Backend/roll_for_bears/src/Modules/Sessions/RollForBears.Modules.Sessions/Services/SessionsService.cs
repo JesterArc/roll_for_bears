@@ -23,7 +23,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
     
     public async Task<Guid> CreateSessionAsync(SessionCreateRequestDto request, Guid ownerUuid, CancellationToken cancellationToken)
     {
-        //TODO: where is the session create request data validation
+        ValidateDto(request);
         
         var time = DateTime.UtcNow;
         var newSession = new Session
@@ -167,7 +167,8 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         }).ToList();
     }
     
-    public async Task<ICollection<SessionJoinRequestInfoDto>> GetSessionJoinRequestListAsync(Guid sessionUuid, CancellationToken cancellationToken)
+    public async Task<ICollection<SessionJoinRequestInfoDto>> GetSessionJoinRequestListAsync(Guid sessionUuid,
+        CancellationToken cancellationToken)
     {
         var players = await _dbContext.JoinRequests.Where(sp => sp.SessionUuid == sessionUuid)
             .ToListAsync(cancellationToken);
@@ -182,7 +183,8 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         }).ToList();
     }
 
-    public async Task<Guid> AddPlayerToSessionAsync(Guid sessionUuid, SessionPlayerDto request, Guid userUuid, CancellationToken cancellationToken)
+    public async Task<Guid> AddPlayerToSessionAsync(Guid sessionUuid, SessionPlayerDto request, Guid userUuid,
+        CancellationToken cancellationToken)
     {
         var session = await _dbContext.Sessions.Include(s => s.JoinRequests)
             .Include(s => s.Players)
@@ -228,14 +230,14 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
                 }
             }
         }
-        
         await _dbContext.SessionPlayers.AddAsync(sessionPlayer, cancellationToken);
         _dbContext.JoinRequests.Remove(joinRequest);
         await _dbContext.SaveChangesAsync(cancellationToken);
         return sessionUuid;
     }
 
-    public async Task<Guid> ChangePlayerRoleAsync(Guid sessionUuid, SessionPlayerDto request, Guid userUuid, CancellationToken cancellationToken)
+    public async Task<Guid> ChangePlayerRoleAsync(Guid sessionUuid, SessionPlayerDto request, Guid userUuid,
+        CancellationToken cancellationToken)
     {
         var session = await _dbContext.Sessions.Include(s => s.JoinRequests)
             .Include(s => s.Players)
@@ -269,7 +271,8 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         return sessionUuid;
     }
 
-    public async Task<Guid> RemovePlayerAsync(SessionPlayerRemoveDto request, Guid userUuid, CancellationToken cancellationToken)
+    public async Task<Guid> RemovePlayerAsync(SessionPlayerRemoveDto request, Guid userUuid,
+        CancellationToken cancellationToken)
     {
         var session = await _dbContext.Sessions.Include(s => s.Players)
             .FirstOrDefaultAsync(s => s.Uuid == request.SessionId, cancellationToken);
@@ -297,6 +300,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
 
     public async Task<Guid> UpdateSessionInfoAsync(Guid sessionUuid, SessionUpdateRequestDto request, Guid userUuid, CancellationToken cancellationToken)
     {
+        ValidateDto(request);
         var session = await _dbContext.Sessions.Include(s => s.Players)
             .FirstOrDefaultAsync(s => s.Uuid == sessionUuid, cancellationToken);
 

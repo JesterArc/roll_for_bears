@@ -90,6 +90,15 @@ public sealed class UsersController : ControllerBase
         // return File(result.ProfilePicture ?? [], "image/png", "test.png");
     }
 
+    [HttpPut("password")]
+    public async Task<IActionResult> ChangePasswordAsync([FromBody] ChangePasswordDto dto,
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var userUuid = GetUuidIfLoggedIn();
+        await _usersApi.ChangePasswordAsync(userUuid, dto, cancellationToken);
+        return Ok("Password was updated");
+    }
     [HttpPut("picture")]
     [RequestSizeLimit(MaxFileSize + 64 * 1024)]
     public async Task<IActionResult> UploadProfilePicture([FromForm] IFormFile file,

@@ -9,6 +9,7 @@ namespace RollForBears.Modules.Sessions.Contracts.DTOs;
 public sealed class SessionCreateRequestDto : ValidatableDtoBase
 {
     [Required] 
+    [MaxLength(100)]
     public string Name { get; set; } = null!;
     public string? Tagline {get; set; } = string.Empty;
     [Required] 
@@ -24,6 +25,7 @@ public sealed class SessionCreateRequestDto : ValidatableDtoBase
     public int MaximalPlayers { get; set; }
     [Required] 
     public string GameLanguage { get; set; } = null!;
+    //TODO: set max length of game description
     public string GameDescription { get; set; } = null!;
     [JsonConverter(typeof(CustomJsonDateTimeConverter))]
     public DateTime? NextSessionDate { get; set; }
@@ -33,7 +35,22 @@ public sealed class SessionCreateRequestDto : ValidatableDtoBase
 
     public override (bool, string) IsValidDto()
     {
-        //TODO: check if next session is in the future, check if minimal players is less than or equal to max
-        throw new NotImplementedException();
+        if (Tagline is { Length: > 50 })
+        {
+            return (false, "Tagline cannot exceed 50 characters");
+        }
+        if (NextSessionDate != null && NextSessionDate < DateTime.Now)
+        {
+            return (false, "Next session date cannot be set in the past");
+        }
+        if (MinimalPlayers < 1)
+        {
+            return (false, "Minimal players cannot be less than 1");
+        }
+        if (MaximalPlayers < MinimalPlayers)
+        {
+            return (false, "Maximal players cannot be less than minimal players");
+        }
+        return (true, "");
     }
 }

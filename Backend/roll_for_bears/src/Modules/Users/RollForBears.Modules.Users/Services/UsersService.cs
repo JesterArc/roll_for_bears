@@ -350,6 +350,27 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
+    public async Task ChangePasswordAsync(Guid userUuid, ChangePasswordDto passwordDto, CancellationToken cancellationToken)
+    {
+        ValidateDto(passwordDto);
+        var account = await _dbContext.Accounts
+            .Where(a => a.Uuid == userUuid)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (account == null)
+        {
+            throw new NotFoundException("User not found");
+        }
+
+        if (!_passwordHasher.Verify(passwordDto.OldPassword, account.HashWord))
+        {
+            throw new UnauthorizedAccessException("Invalid password");
+        }
+        var hash = _passwordHasher.Hash(passwordDto.NewPassword);
+        account.HashWord = hash;
+        
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
     public async Task<byte[]> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken)
     {
         var photo = await _dbContext.AccountCosmetics

@@ -122,25 +122,20 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
         
         profileInfo.ForEach(pio =>
         {
+            var friendRequest = new FriendDto
+            {
+                Uuid = pio.ProfileUuid,
+                Username = pio.Username,
+                FriendshipMutual = true,
+                ProfilePicture = pio.ProfilePicture
+            };
             if (friendRequestsDict.GetValueOrDefault(pio.ProfileUuid))
             {
-                friendRequestsIncoming.Add(new FriendDto
-                {
-                    Uuid = pio.ProfileUuid,
-                    Username = pio.Username,
-                    FriendshipMutual = true,
-                    ProfilePicture = pio.ProfilePicture
-                });
+                friendRequestsIncoming.Add(friendRequest);
             }
             else
             {
-                friendRequestsOutgoing.Add(new FriendDto
-                {
-                    Uuid = pio.ProfileUuid,
-                    Username = pio.Username,
-                    FriendshipMutual = true,
-                    ProfilePicture = pio.ProfilePicture
-                });
+                friendRequestsOutgoing.Add(friendRequest);
             }
         });
 

@@ -32,9 +32,9 @@ public sealed class UsersController : ControllerBase
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
-        var result = await _usersApi.LoginAsync(request, cancellationToken);
+        var token = Request.Cookies["refreshToken"];
+        var result = await _usersApi.LoginAsync(request, token, cancellationToken);
         AddRefreshTokenCookie(result.RefreshToken);
-        
         return Ok(new
         {
             result.Uuid,

@@ -21,6 +21,9 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
     
     public async Task SendFriendInviteAsync(Guid userUuid, Guid friendUuid, CancellationToken cancellationToken)
     {
+        await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
+        await _userApi.CheckIfUserExistsAsync(friendUuid, cancellationToken);
+        
         var alreadyFriends = await _dbContext.Friends.AsNoTracking()
             .AnyAsync(fr => (fr.FriendUuid == friendUuid && fr.UserUuid == userUuid) ||
                             (fr.FriendUuid == userUuid && fr.UserUuid == friendUuid), cancellationToken);
@@ -39,7 +42,40 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
                 FriendshipMutual = false
             }, cancellationToken);
         
-        Console.Write($"user: {userUuid}, friendship: {friendUuid}");
+        await _dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task SendFriendInviteByUsernameAsync(Guid userUuid, string username, CancellationToken cancellationToken)
+    {
+        var friendUuid = await _dbContext.Accounts
+            .AsNoTracking().Where(a => a.Username == username)
+            .Select(a => a.Uuid)
+            .FirstOrDefaultAsync(cancellationToken);
+       
+        if (friendUuid == Guid.Empty)
+        {
+            throw new NotFoundException("User not found");
+        }
+        await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
+        
+        var alreadyFriends = await _dbContext.Friends.AsNoTracking()
+            .AnyAsync(fr => (fr.FriendUuid == friendUuid && fr.UserUuid == userUuid) ||
+                            (fr.FriendUuid == userUuid && fr.UserUuid == friendUuid), cancellationToken);
+
+        if (alreadyFriends)
+        {
+            throw new BadRequestException("Users are already friends or a friend request was already sent");
+        }
+
+        await _dbContext.Friends.AddAsync(
+            new Friend
+            {
+                FriendshipUuid = Guid.NewGuid(),
+                UserUuid = userUuid,
+                FriendUuid = friendUuid,
+                FriendshipMutual = false
+            }, cancellationToken);
+        
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 

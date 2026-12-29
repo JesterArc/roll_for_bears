@@ -74,7 +74,7 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<LoginResultDto> LoginAsync(LoginRequestDto request, CancellationToken cancellationToken)
+    public async Task<LoginResultDto> LoginAsync(LoginRequestDto request, string? tokenRequest, CancellationToken cancellationToken)
     {
         var account = await _dbContext.Accounts.SingleOrDefaultAsync(a => a.Username == request.Username, cancellationToken);
 
@@ -105,9 +105,12 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
             default:
                 break;
         }
+
+        if (tokenRequest != null) {
+           await LogoutAsync(tokenRequest, cancellationToken);
+        }
         
         var jwtToken = _jwtTokenGenerator.Generate(account.Uuid, account.Username!);
-
         var refreshToken = _refreshTokenGenerator.Generate();
         
         await AddRefreshTokenToDb(refreshToken, account.Uuid, cancellationToken);

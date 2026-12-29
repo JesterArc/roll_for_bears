@@ -17,7 +17,6 @@ public class FriendsController : ControllerBase
     }
     // TODO: add an endpoint to get specified user's friendlist
     // TODO: rename the endpoint templates
-    // TODO: get rid of that FriendRequestGetDTO, just read that data from route imo
     [HttpGet]
     public async Task<IActionResult> GetFriendsAsync(CancellationToken cancellationToken)
     {
@@ -44,8 +43,22 @@ public class FriendsController : ControllerBase
             Outgoing = requests.OutgoingFriendRequests
         });
     }
+
+    [HttpGet("{userId}")]
+    public async Task<IActionResult> GetFriendRequest(string userId, CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        GetUuidIfLoggedIn();
+        if (!Guid.TryParse(userId, out var targetUserUuid)) return BadRequest("Invalid user identifier");
+        
+        var friends = await _friendsApi.GetFriendsAsync(targetUserUuid, cancellationToken);
+        return Ok(new
+        {
+            FriendList = friends
+        });
+    }
     
-    [HttpPost("send")]
+    [HttpPost]
     public async Task<IActionResult> SendFriendRequestAsync([FromBody] FriendRequestGetDto requestGet, 
         CancellationToken cancellationToken)
     {
@@ -55,8 +68,19 @@ public class FriendsController : ControllerBase
         await _friendsApi.SendFriendInviteAsync(userUuid, requestGet.FriendUuid, cancellationToken);
         return Ok("Friend request sent successfully");
     }
+    
+    [HttpPost("username")]
+    public async Task<IActionResult> SendFriendRequestByUsernameAsync([FromBody] FriendRequestByUsernameGetDto requestGet, 
+        CancellationToken cancellationToken)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var userUuid = GetUuidIfLoggedIn();
+        
+        await _friendsApi.SendFriendInviteByUsernameAsync(userUuid, requestGet.Username, cancellationToken);
+        return Ok("Friend request sent successfully");
+    }
 
-    [HttpPut("accept")]
+    [HttpPut]
     public async Task<IActionResult> AcceptFriendRequestAsync([FromBody] FriendRequestGetDto requestGet, 
         CancellationToken cancellationToken)
     {

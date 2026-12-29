@@ -36,6 +36,25 @@ public sealed class SessionsController : ControllerBase
         return Ok(sessions);
     }
     
+    [HttpGet("users")]
+    public async Task<IActionResult> GetUserSessionsAsync(CancellationToken cancellationToken, [FromQuery] int page=1, 
+        [FromQuery] int pageSize=10)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (page <= 0)
+        {
+            return BadRequest("Page number cannot be less than or equal to zero");
+        }
+        if (pageSize <= 0)
+        {
+            return BadRequest("Page size cannot be less than or equal to zero");
+        }
+        var currentLoggedUser = GetUuidIfLoggedIn();
+        var sessions = await _sessionsApi.GetUserSessionsAsync(currentLoggedUser, 
+            page, pageSize, cancellationToken);
+        return Ok(sessions);
+    }
+    
     [HttpGet("{sessionId}", Name="GetSession")]
     public async Task<IActionResult> GetSpecificSessionAsync([FromRoute] string sessionId, CancellationToken cancellationToken)
     {
@@ -43,21 +62,6 @@ public sealed class SessionsController : ControllerBase
         if (!Guid.TryParse(sessionId, out var sessionUuid)) return BadRequest("Invalid session identifier");
         var session = await _sessionsApi.GetSpecificSessionInfoAsync(sessionUuid, cancellationToken);
         return Ok(session);
-    }
-
-    [HttpGet("user/{userUuid}")]
-    public async Task<IActionResult> GetUserSessionsAsync([FromRoute] Guid userUuid,
-        CancellationToken cancellationToken)
-    {
-        cancellationToken.ThrowIfCancellationRequested();
-        var currentLoggedUser = GetUuidIfLoggedIn();
-        if (userUuid != currentLoggedUser)
-        {
-            throw new AccessForbiddenException("You can only view your sessions");
-        }
-        
-        var sessions = await _sessionsApi.GetUserSessionsAsync(currentLoggedUser, cancellationToken);
-        return Ok(sessions);
     }
     
     [HttpPost("filtered")]

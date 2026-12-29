@@ -27,7 +27,8 @@ public interface ISessionsApi
         CancellationToken cancellationToken);
     Task<Guid> RemoveJoinRequestFromSessionAsync(SessionJoinRequestRemoveDto request, Guid userUuid, 
         CancellationToken cancellationToken);
-    Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, CancellationToken cancellationToken);
+    Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, int page, int pageSize,
+        CancellationToken cancellationToken);
     Task CheckIfSessionExistsAsync(Guid sessionUuid, CancellationToken cancellationToken, 
         string errorMessage="Session not found");
     Task<Guid> GetSessionOwnerUuidAsync(Guid sessionUuid, CancellationToken cancellationToken);

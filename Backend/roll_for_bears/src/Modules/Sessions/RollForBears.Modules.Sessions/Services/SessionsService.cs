@@ -13,12 +13,12 @@ namespace RollForBears.Modules.Sessions.Services;
 public class SessionsService : ValidatingServiceBase, ISessionsApi
 {
     private readonly SessionsDbContext _dbContext;
-    private readonly IUsersApi _userApi;
+    private readonly IUsersApi _usersApi;
 
-    public SessionsService(SessionsDbContext dbContext, IUsersApi userApi)
+    public SessionsService(SessionsDbContext dbContext, IUsersApi usersApi)
     {
         _dbContext = dbContext;
-        _userApi = userApi;
+        _usersApi = usersApi;
     }
     
     public async Task<Guid> CreateSessionAsync(SessionCreateRequestDto request, Guid ownerUuid, CancellationToken cancellationToken)
@@ -75,8 +75,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
             Tagline = session.Tagline,
             IsGeneratingNotes = session.IsGeneratingNotes,
             GameSystem = session.GameSystem,
-            GameType = session.GameType.ToString(),
-            OwnerUsername = "",
+            GameType = session.GameType,
             MinimalPlayers = session.MinimalPlayers,
             MaximalPlayers = session.MaximalPlayers,
             GameLanguage = session.GameLanguage,
@@ -88,7 +87,9 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
             JoinRequests = new List<SessionJoinRequestInfoDto>()
         };
         specificSession.Players = await GetSessionPlayerListAsync(sessionUuid, cancellationToken);
-        specificSession.OwnerUsername = specificSession.Players.First(p => p.UserUuid == session.OwnerUuid).Username;
+        specificSession.OwnerUsername = specificSession.Players
+            .First(p => p.UserUuid == session.OwnerUuid).Username;
+        specificSession.ProfilePicture = await _usersApi.GetProfilePictureAsync(session.OwnerUuid, cancellationToken);
         specificSession.JoinRequests = await GetSessionJoinRequestListAsync(sessionUuid, cancellationToken);
         return specificSession;
     }
@@ -107,7 +108,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
                     Name = s.Name,
                     Tagline = s.Tagline,
                     GameSystem = s.GameSystem,
-                    GameType = s.GameType.ToString(),
+                    GameType = s.GameType,
                     MaximalPlayers = s.MaximalPlayers,
                     GameLanguage = s.GameLanguage,
                     NextSessionDate = s.NextSessionDate,
@@ -139,7 +140,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
                 Name = s.Name,
                 Tagline = s.Tagline,
                 GameSystem = s.GameSystem,
-                GameType = s.GameType.ToString(),
+                GameType = s.GameType,
                 MaximalPlayers = s.MaximalPlayers,
                 GameLanguage = s.GameLanguage,
                 NextSessionDate = s.NextSessionDate,
@@ -155,13 +156,14 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         var players = await _dbContext.SessionPlayers.AsNoTracking()
             .Where(sp => sp.SessionId == sessionUuid)
             .ToListAsync(cancellationToken);
-        var usernames = await _userApi.GetUsernamesAsync(
+        var usernamesPictures = await _usersApi.GetUsernamesAndPicturesAsync(
             players.Select(p => p.AccountId).ToList(), cancellationToken);
         return players.Select(sp => new SessionPlayerInfoDto
         {
             UserUuid = sp.AccountId,
-            Username = usernames[sp.AccountId],
-            Role = sp.Role
+            Username = usernamesPictures[sp.AccountId].Username,
+            Role = sp.Role,
+            ProfilePicture = usernamesPictures[sp.AccountId].ProfilePicture
         }).ToList();
     }
     
@@ -169,13 +171,14 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
     {
         var players = await _dbContext.JoinRequests.Where(sp => sp.SessionUuid == sessionUuid)
             .ToListAsync(cancellationToken);
-        var usernames = await _userApi.GetUsernamesAsync(
+        var usernamesPictures = await _usersApi.GetUsernamesAndPicturesAsync(
             players.Select(p => p.AccountUuid).ToList(), cancellationToken);
         return players.Select(sp => new SessionJoinRequestInfoDto
         {
             UserUuid = sp.AccountUuid,
-            Username = usernames[sp.AccountUuid],
-            Role = sp.PlayerRole.ToString()
+            Username = usernamesPictures[sp.AccountUuid].Username,
+            Role = sp.PlayerRole.ToString(),
+            ProfilePicture = usernamesPictures[sp.AccountUuid].ProfilePicture
         }).ToList();
     }
 
@@ -406,7 +409,8 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
             throw new AccessForbiddenException("You are not authorized to modify this session");
         }
         
-        var joinRequest = await _dbContext.JoinRequests.FirstOrDefaultAsync(fr => fr.AccountUuid == request.UserId, cancellationToken);
+        var joinRequest = await _dbContext.JoinRequests
+            .FirstOrDefaultAsync(fr => fr.AccountUuid == request.UserId, cancellationToken);
         
         if (joinRequest == null)
         {
@@ -418,16 +422,19 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
         return request.SessionId;
     }
 
-    public async Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, CancellationToken cancellationToken)
+    public async Task<ICollection<SessionInfoSpecificDto>> GetUserSessionsAsync(Guid userUuid, int page, int pageSize,
+        CancellationToken cancellationToken)
     {
         var sessions = await _dbContext.Sessions
             .AsNoTracking()
             .Where(session => session.Players.Any(player => player.AccountId == userUuid))
             .OrderBy(session => session.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToListAsync(cancellationToken);
         
-        var result = new List<SessionInfoSpecificDto>(sessions.Count);
-
+        var result = new List<SessionInfoSpecificDto>();
+        //TODO: if performance drops, rewrite to fetch data in separate queries here
         foreach (var session in sessions)
         {
             var dto = new SessionInfoSpecificDto
@@ -437,7 +444,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
                 Tagline = session.Tagline,
                 IsGeneratingNotes = session.IsGeneratingNotes,
                 GameSystem = session.GameSystem,
-                GameType = session.GameType.ToString(),
+                GameType = session.GameType,
                 MinimalPlayers = session.MinimalPlayers,
                 MaximalPlayers = session.MaximalPlayers,
                 GameLanguage = session.GameLanguage,
@@ -453,7 +460,7 @@ public class SessionsService : ValidatingServiceBase, ISessionsApi
             {
                 dto.JoinRequests = await GetSessionJoinRequestListAsync(session.Uuid, cancellationToken);
             }
-            
+            dto.ProfilePicture = await _usersApi.GetProfilePictureAsync(session.OwnerUuid, cancellationToken);
             result.Add(dto);
         }
         return result;

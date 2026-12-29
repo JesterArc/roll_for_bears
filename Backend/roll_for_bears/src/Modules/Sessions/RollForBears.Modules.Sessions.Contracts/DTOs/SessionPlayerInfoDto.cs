@@ -13,4 +13,5 @@ public sealed record SessionPlayerInfoDto
     [Required]
     [JsonConverter(typeof(JsonStringEnumConverter))]
     public PlayerRole Role { get; set; }
+    public byte[]? ProfilePicture { get; set; }
 }

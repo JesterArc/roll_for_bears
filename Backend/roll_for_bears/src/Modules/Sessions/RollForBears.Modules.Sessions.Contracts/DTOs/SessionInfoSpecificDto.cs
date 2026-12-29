@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using RollForBears.Modules.Sessions.Contracts.Enums;
 using RollForBears.Modules.Shared_Kernel.JsonConverters;
 
 namespace RollForBears.Modules.Sessions.Contracts.DTOs;
@@ -17,7 +18,8 @@ public sealed record SessionInfoSpecificDto
     [Required]
     public string GameSystem { get; set; } = null!;
     [Required]
-    public string GameType { get; set; } = null!;
+    [JsonConverter(typeof(JsonStringEnumConverter))]
+    public GameType GameType { get; set; }
     [Required]
     public int MinimalPlayers { get; set; }
     [Required]
@@ -26,6 +28,7 @@ public sealed record SessionInfoSpecificDto
     public string GameLanguage { get; set; } = null!;
     [Required] 
     public string OwnerUsername { get; set; } = null!;
+    public byte[]? ProfilePicture { get; set; }
     [Required] 
     public string SessionDescription { get; set; } = null!;
     [JsonConverter(typeof(CustomJsonDateTimeConverter))]

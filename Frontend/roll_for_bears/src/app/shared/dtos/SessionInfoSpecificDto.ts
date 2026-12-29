@@ -1,6 +1,7 @@
 export interface SessionPlayerInfoDto {
+  userUuid: string;
   username: string;
-  role: string;
+  role: 'Gamemaster' | 'Player';
 }
 
 export interface SessionJoinRequestInfoDto {

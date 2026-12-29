@@ -8,6 +8,7 @@ import { SessionsService } from '../../Services/SessionsService';
 import { ChangeDetectorRef } from '@angular/core';
 import { SessionCard } from '../../shared/session-card/session-card';
 import { SessionMapper } from '../../shared/mappers/sessionMapper';
+import { Subscription } from 'rxjs';
 
 @Component({
   imports: [NavBar, SessionInfo, SessionCard],
@@ -19,6 +20,7 @@ export class Sessions {
   private readonly cdr = inject(ChangeDetectorRef);
 
   selectedSession: SessionDto | null = null;
+  private detailsRequest?: Subscription;
 
   @ViewChild('sessionDialog')
   sessionDialog!: ElementRef<HTMLDialogElement>;
@@ -38,8 +40,17 @@ export class Sessions {
   }
 
   openSessionInfo(session: SessionDto): void {
-    this.selectedSession = session;
-    this.sessionDialog.nativeElement.showModal();
+    this.detailsRequest?.unsubscribe();
+
+    this.detailsRequest = this._sessionsService.getSession(session.id).subscribe({
+      next: details => {
+        this.selectedSession = SessionMapper.toSessionDetailsDto(details);
+        this.cdr.detectChanges();
+        this.sessionDialog.nativeElement.showModal();
+      }, error: error => {
+        console.error("couldnt load session details: ", error);
+      }
+    })
   }
 
   closeSessionInfo(): void {
@@ -69,5 +80,9 @@ export class Sessions {
 
   ngOnInit(): void {
     this.loadPage(1)
+  }
+
+  ngOnDestroy(): void {
+    this.detailsRequest?.unsubscribe();
   }
 }

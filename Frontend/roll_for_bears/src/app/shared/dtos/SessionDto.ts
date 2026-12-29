@@ -10,6 +10,6 @@ export interface SessionDto {
   date: string;
 
   gameSystem?: string;
-  creatorRole?: SessionRole;
+  creatorRole?: SessionRole | null;
   players?: SessionPlayerDto[];
 }

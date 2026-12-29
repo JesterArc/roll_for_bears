@@ -74,22 +74,22 @@
   class="sessions-dialog"
   (close)="onSessionDialogClosed()"
 >
-  <div class="sessions-dialog-header">
-    <button
-      class="sessions-dialog-close-button"
-      type="button"
-      autofocus
-      (click)="closeSessionInfo()"
-    >
-      ✕
-    </button>
-  </div>
-
   @if (selectedSession) {
     <app-session-info
       [session]="selectedSession"
       [showJoinForm]="true"
       (joinRequested)="sendRequest($event)"
-    ></app-session-info>
+    >
+      <button
+        sessionInfoClose
+        class="sessions-dialog-close-button"
+        type="button"
+        autofocus
+        (click)="closeSessionInfo()"
+      >
+        Close
+      </button>
+
+    </app-session-info>
   }
 </dialog>

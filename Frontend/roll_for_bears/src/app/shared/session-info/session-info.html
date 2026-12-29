@@ -1,44 +1,49 @@
 <div class="session-info-content">
-  <h1 class="session-info-session-name">
-    {{ session.name }}
-  </h1>
 
-  <section class="session-info-details">
-    <p>
-      <strong>Game system:</strong>
-      {{ session.gameSystem ?? '-' }}
-    </p>
+  <header class="session-info-header">
+    <h1 class="session-info-session-name">
+      {{ session.name }}
+    </h1>
 
-    <p>
-      <strong>Game type:</strong>
-      {{ session.gameMode }}
-    </p>
+    <ng-content select="[sessionInfoClose]"></ng-content>
+  </header>
 
-    <p>
-      <strong>Creator's role:</strong>
-      {{ session.creatorRole ?? '-' }}
-    </p>
+  <dl class="session-info-details">
+    <div>
+      <dt>Game system</dt>
+      <dd>{{session.gameSystem}}</dd>
+    </div>
 
-    <p>
-      <strong>Expected player count:</strong>
-      {{ session.playerSlots }}
-    </p>
+    <div>
+      <dt>Game type</dt>
+      <dd>{{ session.gameMode }}</dd>
+    </div>
 
-    <p>
-      <strong>Current player count:</strong>
-      {{ session.players?.length ?? '-' }}
-    </p>
+    <div>
+      <dt>Expected player count</dt>
+      <dd>{{ session.playerSlots }}</dd>
+    </div>
 
-    <p>
-      <strong>Communication language:</strong>
-      {{ session.language }}
-    </p>
+    <div>
+      <dt>Communication language</dt>
+      <dd>{{ session.language }}</dd>
+    </div>
+
+    <div>
+      <dt>Current player count</dt>
+      <dd>{{ session.players?.length ?? '-'}}</dd>
+    </div>
+
+    <div>
+      <dt>Creator's role</dt>
+      <dd>{{ session.creatorRole ?? '-'}}</dd>
+    </div>
+  </dl>
+
+  <section class="session-info-description">
+    <h2>Description:</h2>
+    <p>{{ session.description }}</p>
   </section>
-
-  <p class="session-info-description">
-    <strong>Description:</strong>
-    <span>{{ session.description }}</span>
-  </p>
 
   @if (showJoinForm) {
     <form
@@ -46,19 +51,36 @@
       [formGroup]="joinForm"
       (ngSubmit)="onSubmit()"
     >
-      <label for="session-info-role">Join as:</label>
+      <div class="session-info-role-group">
+        <span>Join as:</span>
 
-      <select
-        id="session-info-role"
-        class="session-info-role-select"
-        formControlName="role"
-      >
-        <option value="GM">As GM</option>
-        <option value="Player">As Player</option>
-      </select>
+        <div
+          class="session-info-role-select"
+          role="radiogroup"
+        >
+          <label>
+            <input
+              type="radio"
+              formControlName="role"
+              name="role"
+              value="Player"
+            >
+            Player
+          </label>
 
+          <label>
+            <input
+              type="radio"
+              formControlName="role"
+              name="role"
+              value="GM"
+            >
+            GM
+          </label>
+        </div>
+      </div>
       <button class="session-info-join-button" type="submit">
-        Request join
+        Request to join
       </button>
     </form>
   }

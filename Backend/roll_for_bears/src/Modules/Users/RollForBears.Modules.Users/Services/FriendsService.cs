@@ -56,27 +56,7 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
         {
             throw new NotFoundException("User not found");
         }
-        await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
-        
-        var alreadyFriends = await _dbContext.Friends.AsNoTracking()
-            .AnyAsync(fr => (fr.FriendUuid == friendUuid && fr.UserUuid == userUuid) ||
-                            (fr.FriendUuid == userUuid && fr.UserUuid == friendUuid), cancellationToken);
-
-        if (alreadyFriends)
-        {
-            throw new BadRequestException("Users are already friends or a friend request was already sent");
-        }
-
-        await _dbContext.Friends.AddAsync(
-            new Friend
-            {
-                FriendshipUuid = Guid.NewGuid(),
-                UserUuid = userUuid,
-                FriendUuid = friendUuid,
-                FriendshipMutual = false
-            }, cancellationToken);
-        
-        await _dbContext.SaveChangesAsync(cancellationToken);
+        await SendFriendInviteAsync(userUuid, friendUuid, cancellationToken);
     }
 
     public async Task AcceptFriendRequestAsync(Guid userUuid, Guid friendUuid, CancellationToken cancellationToken)
@@ -125,35 +105,41 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
     {
         await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
         
-        var friendRequests = await _dbContext.Friends.AsNoTracking()
-            .Where(fr => (fr.UserUuid == userUuid || fr.FriendUuid == userUuid) && !fr.FriendshipMutual)
-            .ToListAsync(cancellationToken);
+        var friendRequestsDict = await _dbContext.Friends.AsNoTracking()
+            .Where(fr => (fr.FriendUuid == userUuid || fr.UserUuid == userUuid) && !fr.FriendshipMutual)
+            .Select(fr => new
+            {
+                friendUuid = fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid, 
+                Sender = fr.FriendUuid == userUuid
+            })
+            .ToDictionaryAsync(q => q.friendUuid, q => q.Sender, cancellationToken);
         
-        var usernames = await _userApi.GetUsernamesAsync(friendRequests
-            .Select(fr => fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid)
-            .ToList(), cancellationToken);
+        var profileInfo = await _userApi.GetProfileInfosAsync(friendRequestsDict.Keys.ToList(), 
+            cancellationToken);
         
         var friendRequestsIncoming = new List<FriendDto>();
         var friendRequestsOutgoing = new List<FriendDto>();
         
-        friendRequests.ForEach(fr =>
+        profileInfo.ForEach(pio =>
         {
-            if (fr.FriendUuid == userUuid)
+            if (friendRequestsDict.GetValueOrDefault(pio.ProfileUuid))
             {
                 friendRequestsIncoming.Add(new FriendDto
                 {
-                    Username = usernames[fr.UserUuid], 
-                    FriendshipMutual = false,
-                    Uuid = fr.UserUuid
+                    Uuid = pio.ProfileUuid,
+                    Username = pio.Username,
+                    FriendshipMutual = true,
+                    ProfilePicture = pio.ProfilePicture
                 });
             }
             else
             {
                 friendRequestsOutgoing.Add(new FriendDto
                 {
-                    Username = usernames[fr.FriendUuid], 
-                    FriendshipMutual = false,
-                    Uuid = fr.FriendUuid
+                    Uuid = pio.ProfileUuid,
+                    Username = pio.Username,
+                    FriendshipMutual = true,
+                    ProfilePicture = pio.ProfilePicture
                 });
             }
         });
@@ -168,19 +154,19 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
     {
         await _userApi.CheckIfUserExistsAsync(userUuid, cancellationToken);
         
-        var friends = await _dbContext.Friends.AsNoTracking()
+        var friendUuids = await _dbContext.Friends.AsNoTracking()
             .Where(fr => (fr.FriendUuid == userUuid || fr.UserUuid == userUuid) && fr.FriendshipMutual)
+            .Select(fr => fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid)
             .ToListAsync(cancellationToken);
         
-        var usernames = await _userApi.GetUsernamesAsync(friends
-            .Select(fr => fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid)
-            .ToList(), cancellationToken);
+        var profileInfo = await _userApi.GetProfileInfosAsync(friendUuids, cancellationToken);
         
-        return friends.Select(fr => new FriendDto
+        return profileInfo.Select(pio => new FriendDto
         {
-            Username = usernames[fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid],
-            Uuid = fr.FriendUuid == userUuid ? fr.UserUuid : fr.FriendUuid,
-            FriendshipMutual = true
+            Uuid = pio.ProfileUuid,
+            Username = pio.Username,
+            FriendshipMutual = true,
+            ProfilePicture = pio.ProfilePicture
         }).ToList();
     }
 

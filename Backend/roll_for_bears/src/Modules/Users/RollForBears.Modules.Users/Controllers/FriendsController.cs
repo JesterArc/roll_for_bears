@@ -15,8 +15,6 @@ public class FriendsController : ControllerBase
     {
         _friendsApi = friendsApi;
     }
-    // TODO: add an endpoint to get specified user's friendlist
-    // TODO: rename the endpoint templates
     [HttpGet]
     public async Task<IActionResult> GetFriendsAsync(CancellationToken cancellationToken)
     {

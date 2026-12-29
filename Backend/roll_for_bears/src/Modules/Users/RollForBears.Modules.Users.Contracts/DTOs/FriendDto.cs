@@ -8,6 +8,7 @@ public sealed record FriendDto
     public Guid Uuid { get; set; }
     [Required] 
     public string Username { get; set; } = null!;
+    public byte[]? ProfilePicture { get; set; } = null;
     [Required]
     public bool FriendshipMutual { get; set; } = false;
 }

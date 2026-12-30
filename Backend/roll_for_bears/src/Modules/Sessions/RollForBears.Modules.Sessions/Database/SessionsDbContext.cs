@@ -65,6 +65,7 @@ public partial class SessionsDbContext : DbContext
             
             entity.Property(e => e.GameLanguage)
                 .HasColumnName("game_language")
+                .HasMaxLength(32)
                 .IsRequired();
             
             entity.Property(e => e.OwnerUuid)
@@ -73,6 +74,7 @@ public partial class SessionsDbContext : DbContext
             
             entity.Property(e => e.SessionDescription)
                 .HasColumnName("session_description")
+                .HasMaxLength(1024)
                 .IsRequired(false);
             
             entity.Property(e => e.NextSessionDate)

@@ -25,7 +25,6 @@ public sealed class SessionCreateRequestDto : ValidatableDtoBase
     public int MaximalPlayers { get; set; }
     [Required] 
     public string GameLanguage { get; set; } = null!;
-    //TODO: set max length of game description
     public string GameDescription { get; set; } = null!;
     [JsonConverter(typeof(CustomJsonDateTimeConverter))]
     public DateTime? NextSessionDate { get; set; }
@@ -38,6 +37,14 @@ public sealed class SessionCreateRequestDto : ValidatableDtoBase
         if (Tagline is { Length: > 50 })
         {
             return (false, "Tagline cannot exceed 50 characters");
+        }
+        if (GameLanguage is { Length: > 32 })
+        {
+            return (false, "Game language cannot exceed 32 characters");
+        }
+        if (GameDescription is { Length: > 1024 })
+        {
+            return (false, "Game description cannot exceed 1024 characters");
         }
         if (NextSessionDate != null && NextSessionDate < DateTime.Now)
         {

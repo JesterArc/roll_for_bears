@@ -16,7 +16,7 @@ public partial class Session
     public required GameType GameType { get; set; }
     public required int MinimalPlayers { get; set; }
     public required int MaximalPlayers { get; set; }
-    [MaxLength(100)]
+    [MaxLength(32)]
     public required string GameLanguage { get; set; } = null!;
     public required Guid OwnerUuid { get; set; }
     [MaxLength(1024)]

@@ -9,6 +9,7 @@ namespace RollForBears.Modules.Sessions.Contracts.DTOs;
 public sealed class SessionUpdateRequestDto : ValidatableDtoBase
 {
     [Required]
+    [MaxLength(100)]
     public string Name { get; set; } = null!;
     public string? Tagline {get; set; }
     [Required]
@@ -34,6 +35,14 @@ public sealed class SessionUpdateRequestDto : ValidatableDtoBase
         if (Tagline is { Length: > 50 })
         {
             return (false, "Tagline cannot exceed 50 characters");
+        }
+        if (GameLanguage is { Length: > 32 })
+        {
+            return (false, "Game language cannot exceed 32 characters");
+        }
+        if (GameDescription is { Length: > 1024 })
+        {
+            return (false, "Game description cannot exceed 1024 characters");
         }
         if (NextSessionDate != null && NextSessionDate < DateTime.Now)
         {

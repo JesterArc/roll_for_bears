@@ -38,9 +38,7 @@
   </div>
 
   <div class="navbar-right">
-    <button type="button" class="notification-button" aria-label="Powiadomienia">
-      <span class="navbar-icon icon-notification" aria-hidden="true"></span>
-    </button>
+    <app-notifications (click)="isCreateDropDownOpen = false"></app-notifications>
 
     <button type="button" class="profile-button" aria-label="Profil" routerLink="/profile">
       <span class="navbar-icon icon-profile" aria-hidden="true"></span>

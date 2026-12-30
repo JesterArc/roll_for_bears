@@ -37,10 +37,53 @@
     <p class="friends-list-empty">You dont have friends yet</p>
   }
 
-  <button
-    type="button"
-    class="add-friend-button"
-  >
-    Add friend <span class="add-friend-icon" aria-hidden="true"></span>
-  </button>
+  @if (!addFriendFormOpen){
+    <button
+      type="button"
+      class="add-friend-button"
+      (click)="toggleAddFriendForm()"
+    >
+      Add friend <span class="add-friend-icon" aria-hidden="true"></span>
+    </button>
+  } @else {
+    <div class="add-friend-form">
+      <input
+        type="text"
+        placeholder="Enter username"
+        class="add-friend-input"
+        [formControl]="friendUsername"
+      >
+
+      @if (requestError) {
+        <span class="friend-request-error">
+          {{ requestError }}
+        </span>
+      }
+
+      <div class="add-friend-action">
+        <button
+          type="button"
+          class="cancel-friend-button"
+          (click)="toggleAddFriendForm()"
+          [disabled]="sendingRequest"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          class="send-friend-button"
+          [disabled]="sendingRequest || friendUsername.invalid"
+          (click)="sendFriendRequest()"
+        >
+          @if (sendingRequest) {
+            Sending...
+          } @else {
+            Send Request
+          }
+        </button>
+      </div>
+    </div>
+  }
+
 </section>

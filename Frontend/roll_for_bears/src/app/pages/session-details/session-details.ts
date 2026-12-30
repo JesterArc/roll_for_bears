@@ -10,6 +10,7 @@ import { ReviewCard } from '../../shared/review-card/review-card';
 import { ActivatedRoute } from '@angular/router';
 import { SessionsService } from '../../Services/SessionsService';
 import { Subscription } from 'rxjs';
+import { SessionMapper } from '../../shared/mappers/sessionMapper';
 
 @Component({
   imports: [NavBar, SessionInfo, SessionPlayer, ReviewCard],
@@ -25,7 +26,6 @@ export class SessionDetails {
   private readonly cdr = inject(ChangeDetectorRef);
   session: SessionDto | null = null;
 
-  // TODO: podpiac do backendu recenzje
   reviews: SessionReviewDto[] = [];
 
 
@@ -54,26 +54,7 @@ export class SessionDetails {
     this.subscriptions.add(
       this._sessionService.getSession(sessionId).subscribe({
         next: session => {
-          const players: SessionPlayerDto[] = session.players.map(player => ({
-            id: player.username, // tymczasowo
-            name: player.username,
-            role: player.role === 'Gamemaster' ? 'GM' : 'Player',
-            is_owner: player.username === session.ownerUsername
-          }));
-
-          this.session = {
-            id: session.uuid,
-            name: session.name,
-            gameSystem: session.gameSystem,
-            gameMode: session.gameType,
-            creatorRole: players.find(player => player.is_owner)?.role ?? undefined,
-            description: session.sessionDescription,
-            playerSlots: `${session.minimalPlayers}–${session.maximalPlayers}`,
-            language: session.gameLanguage,
-            date: session.nextSessionDate ?? '–',
-            players: players
-          };
-
+          this.session = SessionMapper.toSessionDetailsDto(session);
           this.loading = false;
           this.cdr.markForCheck();
         }, error: () => {

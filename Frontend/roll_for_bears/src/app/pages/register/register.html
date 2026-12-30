@@ -7,30 +7,28 @@
     <div class="register-content">
       <h1>Register now</h1>
 
-      <form class="register-form" [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+      <form
+        class="register-form"
+        [formGroup]="registerForm"
+        (ngSubmit)="onSubmit()"
+      >
         <div class="form-field">
           <label for="username">Username</label>
           <input id="username" type="text" placeholder="username" formControlName="username">
+          @let username = registerForm.controls.username;
 
-          @if (
-            registerForm.controls.username.hasError('required') &&
-            registerForm.controls.username.touched
-            ) {
-            <span class="error-message">Username is required</span>
-          }
-
-          @if (
-            registerForm.controls.username.hasError('minlength') &&
-            registerForm.controls.username.touched
-            ) {
-            <span class="error-message">Username must be longer than 3 characters</span>
-          }
-
-          @if (
-            registerForm.controls.username.hasError('maxlength') &&
-            registerForm.controls.username.touched
-            ) {
-            <span class="error-message">Username connot be longer than 20 characters</span>
+          @if (username.touched && username.invalid ) {
+            <span class="error-message">
+              @if (username.hasError('required')) {
+                Username is required
+              } @else if (username.hasError('pattern')) {
+                Username cannot contain only spaces
+              } @else if (username.hasError('minlength')) {
+                Username must contain at least 3 characters
+              } @else if (username.hasError('maxlength')) {
+                Username cannot exceed 20 characters
+              }
+            </span>
           }
         </div>
 
@@ -56,18 +54,29 @@
         <div class="form-field">
           <label for="password">Password</label>
           <input id="password" type="password" placeholder="password" formControlName="password">
-          @if (
-            registerForm.controls.password.hasError('required') &&
-              registerForm.controls.password.touched
-            ) {
-            <span class="error-message">Password is required</span>
-          }
+          @let password = registerForm.controls.password;
 
-          @if (
-            registerForm.controls.password.hasError('minlength') &&
-              registerForm.controls.password.touched
-            ) {
-            <span class="error-message">Password must be longer than 6 characters</span>
+          @if (password.touched && password.invalid){
+            <span class="error-message">
+
+              @if (password.hasError("required")){
+                Password is required
+              } @else if (password.hasError("minlength")){
+                Password must be at least 15 characters
+              } @else if (password.hasError("maxlength")) {
+                Password must not exceed 128 characters
+              } @else if (password.hasError("missingUppercase")) {
+                Password must contain upper case letter
+              } @else if (password.hasError("missingLowercase")) {
+                Password must contain lower case letter
+              } @else if (password.hasError("missingNumber")) {
+                Password must contain a number
+              } @else if (password.hasError("missingSpecialChar")) {
+                Password must contain a special character
+              } @else if (password.hasError('forbiddenSlash')) {
+                Password cannot contain slashes or backslashes
+              }
+            </span>
           }
         </div>
 
@@ -91,6 +100,12 @@
           }
         </div>
 
+
+        @if (registerError()){
+          <span class="error-message register-error">
+            {{ registerError() }}
+          </span>
+        }
         <button class="register-button" type="submit">Register</button>
       </form>
     </div>

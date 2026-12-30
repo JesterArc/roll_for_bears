@@ -11,6 +11,7 @@ import { SessionMapper } from '../../shared/mappers/sessionMapper';
 import { SessionReviewDto } from '../../shared/dtos/session-review.dto';
 import { ReviewCard } from '../../shared/review-card/review-card';
 import { RouterLink } from '@angular/router';
+import { FriendService } from '../../Services/FriendService';
 
 @Component({
   imports: [NavBar, FriendsList, SessionCard, ReviewCard, RouterLink],
@@ -25,14 +26,14 @@ export class Profile {
   private readonly _authenticationService = inject(AuthenticationService);
   private readonly subscriptions = new Subscription();
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly _friendsService = inject(FriendService);
 
-  username: string = '';
+  protected username: string = '';
 
-  friends: FriendDto[] = [
-    { uuid: '1', username: 'Olo1' },
-    { uuid: '2', username: 'Smok2' },
-    { uuid: '3', username: 'NewUser' },
-  ];
+  protected friends: FriendDto[] = [];
+  protected loadingFriends: boolean = false;
+  protected friendsError: boolean = false;
+
 
   protected reviews: SessionReviewDto[] = [
     {
@@ -59,17 +60,29 @@ export class Profile {
 
   ngOnInit(): void {
     this.subscriptions.add(
+      this._friendsService.friendsChangedPublic.subscribe({
+        next: () => {
+          this.loadFriends();
+        }
+      })
+    );
+    this.subscriptions.add(
       this._authenticationService.currentUser.subscribe((user) => {
-        if (!user || this.loadingSessions) {
+        if (!user) {
           return;
         }
 
-        this.username = user?.username ?? '';
+        this.username = user.username;
         this.cdr.markForCheck();
 
+        if (!this.loadingSessions) {
+          this.loadUserSessions(user.uuid);
+        }
 
-        this.loadUserSessions(user.uuid);
-      }),
+        if (!this.loadingFriends) {
+          this.loadFriends();
+        }
+      })
     );
   }
 
@@ -92,6 +105,26 @@ export class Profile {
         },
       }),
     );
+  }
+
+  private loadFriends(): void {
+    this.loadingFriends = true;
+    this.friendsError = false;
+    this.cdr.markForCheck();
+
+    this.subscriptions.add(
+      this._friendsService.getFriends().subscribe({
+        next: (result) => {
+          this.friends = result.friendList;
+          this.loadingFriends = false;
+          this.cdr.markForCheck();
+        }, error: error => {
+          this.friendsError = true;
+          this.loadingFriends = false;
+          this.cdr.markForCheck();
+        }
+      })
+    )
   }
 
   ngOnDestroy(): void {

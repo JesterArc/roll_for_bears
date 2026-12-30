@@ -120,3 +120,76 @@
   font-size: 14px;
 }
 
+.add-friend-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--rfb-border-grey);
+}
+
+.add-friend-input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.add-friend-input::placeholder {
+  color: var(--rfb-secondary-text);
+}
+
+.add-friend-input:focus {
+  outline: none;
+  border-color: var(--rfb-strong-purple)
+}
+
+.add-friend-action {
+  display: flex;
+  gap: 10px;
+}
+
+.add-friend-action button {
+  height: 36px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.cancel-friend-button {
+  flex: 1;
+  background-color: transparent;
+  border: 1px solid var(--rfb-border-grey);
+  color: var(--rfb-secondary-text);
+}
+
+.cancel-friend-button:hover {
+  background-color: var(--rfb-button-background-hover);
+  color: var(--rfb-primary-text);
+}
+
+.send-friend-button {
+  background-color: var(--rfb-strong-purple);
+  color: var(--rfb-primary-for-purple-components-text);
+  border: none;
+}
+
+
+.send-friend-button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--rfb-purple-soft-text);
+}
+
+.send-friend-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.friend-request-error {
+  color: var(--rfb-error-message);
+  font-size: 12px;
+}

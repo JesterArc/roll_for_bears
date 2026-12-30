@@ -87,3 +87,8 @@
   font-size: 12px;
   margin-top: 6px;
 }
+
+.register-error {
+  text-align: center;
+  margin-bottom: 14px;
+}

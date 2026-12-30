@@ -1,0 +1,97 @@
+:host{
+  display: block;
+  position: relative;
+}
+
+.notification-button {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 50%;
+  color: var(--rfb-primary-text);
+}
+
+.notification-button:hover {
+  color: var(--rfb-purple-soft-text);
+  background-color: var(--rfb-component-background-grey-hover);
+}
+
+.navbar-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  background-color: currentColor;
+  mask-image: url("/notification-4-svgrepo-com.svg");
+  mask-repeat: no-repeat;
+  mask-position: center;
+  mask-size: contain;
+}
+
+.notification-panel {
+  position: absolute;
+  width: 320px;
+  padding: 16px;
+  top: calc(100% + 10px);
+  right: 0;
+  background-color: var(--rfb-component-background-grey);
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 10px;
+  color: var(--rfb-primary-text);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.friend-request {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rfb-border-grey);
+}
+
+.notification-panel p {
+  margin: 12px 0;
+  font-size: 14px;
+  color: var(--rfb-secondary-text);
+  overflow-wrap: anywhere;
+}
+
+.friend-request strong {
+  color: var( --rfb-primary-text);
+}
+
+.request-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.request-actions button {
+  flex: 1;
+  height: 34px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.accept-button {
+  background-color: var(--rfb-strong-purple);
+  color: var(--rfb-primary-for-purple-components-text);
+  border: none;
+}
+
+.accept-button:hover:not(:disabled) {
+  box-shadow: inset 0 0 0 2px var(--rfb-purple-soft-text);
+}
+
+.reject-button {
+  background-color: transparent;
+  border: 1px solid var(--rfb-border-grey);
+  color: var(--rfb-secondary-text);
+}
+
+.reject-button:hover {
+  background-color: var(--rfb-button-background-hover);
+  color: var(--rfb-error-message);
+}

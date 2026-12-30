@@ -1,0 +1,41 @@
+<button
+  type="button"
+  class="notification-button"
+  (click)="toggleNotifications()"
+>
+  <span class="navbar-icon" aria-hidden="true"></span>
+</button>
+
+@if (isOpen) {
+  <section class="notification-panel">
+    <strong>Notifications</strong>
+
+    @for (request of notifications(); track request.uuid) {
+      <div class="friend-request">
+        <p>
+          <strong>{{request.username}}</strong> sent you a friend request
+        </p>
+
+        <div class="request-actions">
+          <button
+            type="button"
+            class="accept-button"
+            (click)="respondToNotification(request.uuid, 'accept')"
+          >
+            Accept
+          </button>
+
+          <button
+            type="button"
+            class="reject-button"
+            (click)="respondToNotification(request.uuid, 'reject')"
+          >
+            Reject
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <p>No notifications</p>
+    }
+  </section>
+}

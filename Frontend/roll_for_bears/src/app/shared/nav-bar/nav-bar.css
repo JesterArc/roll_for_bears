@@ -143,7 +143,6 @@
   box-shadow: 0 3px 0 var(--rfb-strong-purple);
 }
 
-.notification-button,
 .profile-button,
 .logout-button {
   width: 50px;
@@ -167,10 +166,6 @@
   mask-repeat: no-repeat;
 }
 
-.icon-notification {
-  mask-image: url("/notification-4-svgrepo-com.svg");
-}
-
 .icon-profile {
   mask-image: url("/profile-round-1342-svgrepo-com.svg");
 }
@@ -179,13 +174,11 @@
   mask-image: url("/logout-svgrepo-com.svg");
 }
 
-.notification-button:hover,
 .profile-button:hover,
 .logout-button:hover {
   background-color: var(--rfb-component-background-grey-hover);
 }
 
-.notification-button:hover .navbar-icon,
 .profile-button:hover .navbar-icon,
 .logout-button:hover .navbar-icon {
   background-color: var(--rfb-purple-soft-text);

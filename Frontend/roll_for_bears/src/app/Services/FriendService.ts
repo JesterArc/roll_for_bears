@@ -18,7 +18,7 @@ export class FriendService {
   }
 
   public sendFriendRequestByUsername(username: string): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/username`, { username }, { responseType: 'text' });
+    return this.http.post<string>(`${this.apiUrl}/username/${username}`, { responseType: 'text' });
   }
 
   public getFriendRequests(): Observable<FriendRequestsDto> {
@@ -26,14 +26,11 @@ export class FriendService {
   }
 
   public acceptFriendRequest(friendUuid: string): Observable<string> {
-    return this.http.put(this.apiUrl, {friendUuid}, {responseType: 'text'});
+    return this.http.post<string>(`${this.apiUrl}/accept/${friendUuid}`, { responseType: 'text' });
   }
 
   public rejectFriendRequest(friendUuid: string): Observable<string> {
-    return this.http.delete(`${this.apiUrl}/reject`, {
-      body: { friendUuid },
-      responseType: 'text',
-    });
+    return this.http.delete(`${this.apiUrl}/reject/${friendUuid}`, { responseType: 'text', });
   }
 
   public notifyFriendsChange(): void {

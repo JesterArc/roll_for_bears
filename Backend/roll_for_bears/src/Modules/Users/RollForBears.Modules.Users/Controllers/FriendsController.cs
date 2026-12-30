@@ -2,7 +2,6 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Mvc;
 using RollForBears.Modules.Users.Contracts.Api;
-using RollForBears.Modules.Users.Contracts.DTOs;
 
 namespace RollForBears.Modules.Users.Controllers;
 [ApiController]
@@ -42,72 +41,71 @@ public class FriendsController : ControllerBase
         });
     }
 
-    [HttpGet("{userId}")]
-    public async Task<IActionResult> GetFriendRequest(string userId, CancellationToken cancellationToken)
+    [HttpGet("{userUuid:guid}")]
+    public async Task<IActionResult> GetFriendRequest([FromRoute]Guid userUuid, CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         GetUuidIfLoggedIn();
-        if (!Guid.TryParse(userId, out var targetUserUuid)) return BadRequest("Invalid user identifier");
         
-        var friends = await _friendsApi.GetFriendsAsync(targetUserUuid, cancellationToken);
+        var friends = await _friendsApi.GetFriendsAsync(userUuid, cancellationToken);
         return Ok(new
         {
             FriendList = friends
         });
     }
     
-    [HttpPost]
-    public async Task<IActionResult> SendFriendRequestAsync([FromBody] FriendRequestGetDto requestGet, 
+    [HttpPost("{friendUuid:guid}")]
+    public async Task<IActionResult> SendFriendRequestAsync([FromRoute] Guid friendUuid, 
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var userUuid = GetUuidIfLoggedIn();
         
-        await _friendsApi.SendFriendInviteAsync(userUuid, requestGet.FriendUuid, cancellationToken);
+        await _friendsApi.SendFriendInviteAsync(userUuid, friendUuid, cancellationToken);
         return Ok("Friend request sent successfully");
     }
     
-    [HttpPost("username")]
-    public async Task<IActionResult> SendFriendRequestByUsernameAsync([FromBody] FriendRequestByUsernameGetDto requestGet, 
+    [HttpPost("username/{username}")]
+    public async Task<IActionResult> SendFriendRequestByUsernameAsync([FromRoute] string username, 
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var userUuid = GetUuidIfLoggedIn();
         
-        await _friendsApi.SendFriendInviteByUsernameAsync(userUuid, requestGet.Username, cancellationToken);
+        await _friendsApi.SendFriendInviteByUsernameAsync(userUuid, username, cancellationToken);
         return Ok("Friend request sent successfully");
     }
 
-    [HttpPut]
-    public async Task<IActionResult> AcceptFriendRequestAsync([FromBody] FriendRequestGetDto requestGet, 
+    [HttpPost("accept/{friendUuid:guid}")]
+    public async Task<IActionResult> AcceptFriendRequestAsync([FromRoute] Guid friendUuid, 
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var userUuid = GetUuidIfLoggedIn();
         
-        await _friendsApi.AcceptFriendRequestAsync(userUuid, requestGet.FriendUuid, cancellationToken);
+        await _friendsApi.AcceptFriendRequestAsync(userUuid, friendUuid, cancellationToken);
         return Ok("You are friends now");
     }
 
-    [HttpDelete("reject")]
-    public async Task<IActionResult> RejectFriendRequestAsync([FromBody] FriendRequestGetDto requestGet, 
+    [HttpDelete("reject/{friendUuid:guid}")]
+    public async Task<IActionResult> RejectFriendRequestAsync([FromRoute] Guid friendUuid, 
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var userUuid = GetUuidIfLoggedIn();
         
-        await _friendsApi.RejectFriendAsync(userUuid, requestGet.FriendUuid, cancellationToken);
+        await _friendsApi.RejectFriendAsync(userUuid, friendUuid, cancellationToken);
         return Ok("Friend request rejected");
     }
     
-    [HttpDelete("remove")]
-    public async Task<IActionResult> RemoveFriendAsync([FromBody] FriendRequestGetDto requestGet, 
+    [HttpDelete("remove/{friendUuid:guid}")]
+    public async Task<IActionResult> RemoveFriendAsync([FromRoute] Guid friendUuid, 
         CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
         var userUuid = GetUuidIfLoggedIn();
         
-        await _friendsApi.RejectFriendAsync(userUuid, requestGet.FriendUuid, cancellationToken);
+        await _friendsApi.RejectFriendAsync(userUuid, friendUuid, cancellationToken);
         return Ok("Friend removed");
     }
     

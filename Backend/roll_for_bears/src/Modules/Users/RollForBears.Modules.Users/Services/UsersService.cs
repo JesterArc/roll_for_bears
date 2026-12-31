@@ -371,17 +371,13 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
-    public async Task<byte[]> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken)
+    public async Task<byte[]?> GetProfilePictureAsync(Guid userUuid, CancellationToken cancellationToken)
     {
-        var photo = await _dbContext.AccountCosmetics
+        await CheckIfUserExistsAsync(userUuid, cancellationToken);
+        return await _dbContext.AccountCosmetics
             .AsNoTracking().Where(ac => ac.AccountUuid == userUuid)
             .Select(ac => ac.ProfilePicture)
             .FirstOrDefaultAsync(cancellationToken);
-        if (photo == null)
-        {
-            throw new NotFoundException("User not found");
-        }
-        return photo;
     }
 
     public async Task<ProfileCosmeticsDto> GetProfileCosmeticsAsync(Guid userUuid, CancellationToken cancellationToken)

@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net9.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <RootNamespace>RollForBears.Modules.Notifications</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="MediatR" Version="12.5.0" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.18" />
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.18" />
+        <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Shared_Kernel\RollForBears.Modules.Shared_Kernel\RollForBears.Modules.Shared_Kernel.csproj" />
+      <ProjectReference Include="..\..\Users\RollForBears.Modules.Users\RollForBears.Modules.Users.csproj" />
+      <ProjectReference Include="..\RollForBears.Modules.Notifications.Contracts\RollForBears.Modules.Notifications.Contracts.csproj" />
+    </ItemGroup>
+    
+</Project>

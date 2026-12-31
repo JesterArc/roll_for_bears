@@ -4,10 +4,12 @@ using Microsoft.EntityFrameworkCore;
 using roll_for_bears.Database;
 using RollForBears.Api;
 using RollForBears.Api.MainModules.LoginModule.Services;
+using RollForBears.Modules.Notifications;
 using RollForBears.Modules.Sessions;
 using RollForBears.Modules.Users;
 using RollForBears.Modules.RpgContent;
 using RollForBears.Modules.Social_Module;
+using RollForBears.Modules.Shared_Kernel;
 
 Env.Load();
 
@@ -22,6 +24,7 @@ builder.Services.AddUsersModule(builder.Configuration);
 builder.Services.AddSessionsModule(builder.Configuration);
 builder.Services.AddRpgContentModule(builder.Configuration);
 builder.Services.AddSocialModule(builder.Configuration);
+builder.Services.AddNotificationModule(builder.Configuration);
 
 builder.Services.AddScoped<IUserValidateService, UserValidateService>();
 
@@ -64,6 +67,10 @@ builder.Services.Configure<ApiBehaviorOptions>(options =>
         return new BadRequestObjectResult(problemDetails);
     };
 });
+builder.Services.AddMediatR(cf => cf.RegisterServicesFromAssembly(typeof(Program).Assembly));
+builder.Services.AddSingleton<InMemoryMessageQueue>();
+builder.Services.AddSingleton<IEventBus, EventBus>();
+builder.Services.AddHostedService<EventProcessorJob>();
 
 var app = builder.Build();
 

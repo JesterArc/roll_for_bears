@@ -3,11 +3,9 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using RollForBears.Modules.Users.Contracts.Api;
 using RollForBears.Modules.Users.Database;
-using RollForBears.Modules.Users.Models;
 using RollForBears.Modules.Users.Security;
 using RollForBears.Modules.Users.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Authentication.OAuth.Claims;
 using Microsoft.IdentityModel.Tokens;
 using RollForBears.Modules.Users.Contracts.Enums;
 

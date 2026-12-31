@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using RollForBears.Modules.Shared_Kernel;
+using RollForBears.Modules.Shared_Kernel.Events;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Users.Contracts.Api;
 using RollForBears.Modules.Users.Contracts.DTOs;
@@ -17,6 +18,7 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
     private readonly PasswordHasher _passwordHasher;
     private readonly JwtTokenGenerator _jwtTokenGenerator;
     private readonly RefreshTokenGenerator _refreshTokenGenerator;
+    private readonly IEventBus _eventBus;
     
     private const long MaxFileSize = 3 * 1024 * 1024;
     private static readonly Dictionary<string, byte[]> AcceptedFileSignatures =
@@ -28,12 +30,13 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         };
     
     public UsersService(UsersDbContext dbContext, PasswordHasher passwordHasher, JwtTokenGenerator jwtTokenGenerator,
-        RefreshTokenGenerator refreshTokenGenerator)
+        IEventBus eventBus, RefreshTokenGenerator refreshTokenGenerator)
     {
         _dbContext = dbContext;
         _passwordHasher = passwordHasher;
         _jwtTokenGenerator = jwtTokenGenerator;
         _refreshTokenGenerator = refreshTokenGenerator;
+        _eventBus = eventBus;
     }
 
     public async Task RegisterAsync(RegisterRequestDto request, CancellationToken cancellationToken)
@@ -72,6 +75,7 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         await _dbContext.Accounts.AddAsync(account, cancellationToken);
         await _dbContext.AccountCosmetics.AddAsync(cosmetics, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _eventBus.PublishAsync(new UserRegistered(Guid.NewGuid(), account.Uuid), cancellationToken);
     }
 
     public async Task<LoginResultDto> LoginAsync(LoginRequestDto request, string? tokenRequest, CancellationToken cancellationToken)

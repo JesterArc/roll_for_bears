@@ -26,6 +26,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Social
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Social_Module.Tests", "src\Modules\Social_Module\RollForBears.Modules.Social_Module.Tests\RollForBears.Modules.Social_Module.Tests.csproj", "{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Notifications", "src\Modules\Notifications\RollForBears.Modules.Notifications\RollForBears.Modules.Notifications.csproj", "{6B2A2310-7359-44D8-9AFF-FF6D5ECAB6D4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RollForBears.Modules.Notifications.Contracts", "src\Modules\Notifications\RollForBears.Modules.Notifications.Contracts\RollForBears.Modules.Notifications.Contracts.csproj", "{105E43E8-80CC-4F04-A069-4D5920E4A5EF}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -84,5 +88,13 @@ Global
 		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2ADF667B-83CC-4BDC-A67D-6CED638EEAD9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6B2A2310-7359-44D8-9AFF-FF6D5ECAB6D4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6B2A2310-7359-44D8-9AFF-FF6D5ECAB6D4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6B2A2310-7359-44D8-9AFF-FF6D5ECAB6D4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6B2A2310-7359-44D8-9AFF-FF6D5ECAB6D4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{105E43E8-80CC-4F04-A069-4D5920E4A5EF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{105E43E8-80CC-4F04-A069-4D5920E4A5EF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{105E43E8-80CC-4F04-A069-4D5920E4A5EF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{105E43E8-80CC-4F04-A069-4D5920E4A5EF}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

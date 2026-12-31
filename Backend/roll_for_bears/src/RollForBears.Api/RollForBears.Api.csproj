@@ -21,6 +21,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\Modules\Notifications\RollForBears.Modules.Notifications.Contracts\RollForBears.Modules.Notifications.Contracts.csproj" />
+      <ProjectReference Include="..\Modules\Notifications\RollForBears.Modules.Notifications\RollForBears.Modules.Notifications.csproj" />
       <ProjectReference Include="..\Modules\RpgContent\RollForBears.Modules.RpgContent.Contracts\RollForBears.Modules.RpgContent.Contracts.csproj" />
       <ProjectReference Include="..\Modules\RpgContent\RollForBears.Modules.RpgContent\RollForBears.Modules.RpgContent.csproj" />
       <ProjectReference Include="..\Modules\Sessions\RollForBears.Modules.Sessions\RollForBears.Modules.Sessions.csproj" />

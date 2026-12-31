@@ -89,3 +89,27 @@
   gap: 12px;
 }
 
+.review-dialog {
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background-color: transparent;
+}
+
+.review-dialog::backdrop {
+  background-color: rgb(0 0 0 / 55%);
+}
+
+.review-dialog-close {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background-color: transparent;
+  color: var(--rfb-secondary-text);
+  font-size: 22px;
+}
+
+.review-dialog-close:hover {
+  color: var(--rfb-error-message);
+}

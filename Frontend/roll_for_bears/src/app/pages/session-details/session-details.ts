@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, inject, ViewChild } from '@angular/core';
 import { NavBar } from '../../shared/nav-bar/nav-bar';
 import { Location } from '@angular/common';
 import { SessionInfo } from '../../shared/session-info/session-info';
@@ -11,9 +11,10 @@ import { ActivatedRoute } from '@angular/router';
 import { SessionsService } from '../../Services/SessionsService';
 import { Subscription } from 'rxjs';
 import { SessionMapper } from '../../shared/mappers/sessionMapper';
+import { ReviewForm } from '../../shared/review-form/review-form';
 
 @Component({
-  imports: [NavBar, SessionInfo, SessionPlayer, ReviewCard],
+  imports: [NavBar, SessionInfo, SessionPlayer, ReviewCard, ReviewForm],
   selector: 'app-session-details',
   styleUrl: './session-details.css',
   templateUrl: './session-details.html',
@@ -25,9 +26,10 @@ export class SessionDetails {
   protected loading = true;
   private readonly cdr = inject(ChangeDetectorRef);
   session: SessionDto | null = null;
-
   reviews: SessionReviewDto[] = [];
-
+  @ViewChild('reviewDialog')
+  private reviewDialog!: ElementRef<HTMLDialogElement>;
+  protected selectedPlayer: SessionPlayerDto | null = null;
 
   sendJoinRequest(role: SessionRole): void {
     console.log('Session:', this.session, 'Role:', role);
@@ -40,7 +42,15 @@ export class SessionDetails {
   }
 
   reviewPlayer(playerId: string): void {
-    console.log('player:', playerId);
+    const player = this.session?.players?.find((player) => player.id === playerId);
+
+    if (!player) {
+      return;
+    }
+
+    this.selectedPlayer = player;
+    this.cdr.markForCheck();
+    this.reviewDialog.nativeElement.showModal();
   }
 
   ngOnInit() {
@@ -53,15 +63,17 @@ export class SessionDetails {
 
     this.subscriptions.add(
       this._sessionService.getSession(sessionId).subscribe({
-        next: session => {
+        next: (session) => {
           this.session = SessionMapper.toSessionDetailsDto(session);
           this.loading = false;
           this.cdr.markForCheck();
-        }, error: () => {
+        },
+        error: () => {
           this.loading = false;
           this.cdr.markForCheck();
-        }
-      }));
+        },
+      }),
+    );
   }
 
   ngOnDestroy() {

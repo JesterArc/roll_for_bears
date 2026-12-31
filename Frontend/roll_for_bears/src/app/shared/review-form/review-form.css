@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+.review-form-content {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  width: min(340px);
+  gap: 8px;
+  padding: 20px;
+  background-color: var(--rfb-component-background-grey);
+  color: var(--rfb-primary-text);
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 20px;
+}
+
+.review-form-top {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.review-form-header {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+}
+
+.review-form-name {
+  font-size: 24px;
+  color: var(--rfb-secondary-text);
+  overflow-wrap: anywhere;
+}
+
+.review-form-rating {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+
+.review-form-rating label {
+  position: relative;
+  display: flex;
+}
+
+.review-form-rating input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+
+}
+
+.review-form-star,
+.review-form-star-filled {
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  background-color: var(--rfb-purple-soft-text);
+}
+
+.review-form-star {
+  mask: url("/star-not-filled.svg") center / contain no-repeat;
+}
+
+.review-form-star-filled {
+  mask: url("/star-filled.svg") center / contain no-repeat;
+}
+
+.review-form-rating label:hover span {
+  background-color: var(--rfb-primary-text);
+}
+
+.review-form-rating label:has(input:focus-visible) {
+  outline: 2px solid var(--rfb-purple-soft-text);
+  outline-offset: 2px;
+}
+
+.review-form-title,
+.review-form-text {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--rfb-border-grey);
+  border-radius: 6px;
+  background-color: var(--rfb-page-background);
+  color: var(--rfb-primary-text);
+  font-size: 16px;
+}
+
+.review-form-title {
+  height: 40px;
+}
+
+.review-form-text {
+  height: 230px;
+  resize: none;
+}
+
+.review-form-title::placeholder,
+.review-form-text::placeholder {
+  color: var(--rfb-secondary-text);
+  font-style: italic;
+}
+
+.review-form-title:focus,
+.review-form-text:focus {
+  outline: 1px solid var(--rfb-strong-purple);
+  border-color: var(--rfb-strong-purple);
+}
+
+
+.review-form-submit-button {
+  align-self: center;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--rfb-strong-purple);
+  color: var(--rfb-primary-for-purple-components-text);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.review-form-submit-button:hover {
+  box-shadow: inset 0 0 0 2px var(--rfb-purple-soft-text);
+}
+
+.review-form-title.ng-invalid.ng-touched,
+.review-form-text.ng-invalid.ng-touched {
+  border-color: var(--rfb-error-message);
+}

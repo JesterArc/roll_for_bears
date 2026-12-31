@@ -1,0 +1,53 @@
+<form
+  class="review-form-content"
+  [formGroup]="reviewForm"
+  (ngSubmit)="onSubmit()"
+>
+  <section class="review-form-top">
+    <ng-content select="[reviewFormClose]"></ng-content>
+
+    <h2 class="review-form-header">Review</h2>
+
+    <span class="review-form-name">{{ reviewedUser }}</span>
+  </section>
+
+  <div class="review-form-rating">
+    @for (star of stars; track star){
+      <label>
+        <input
+          type="radio"
+          formControlName="starScore"
+          [value]="star"
+        >
+
+        @if (star <= reviewForm.controls['starScore'].value) {
+          <span class="review-form-star-filled"></span>
+        } @else {
+          <span class="review-form-star"></span>
+        }
+      </label>
+    }
+  </div>
+
+  <input
+    class="review-form-title"
+    type="text"
+    formControlName="title"
+    placeholder="Title"
+    maxlength="30"
+  >
+
+  <textarea
+    class="review-form-text"
+    formControlName="reviewText"
+    placeholder="Review text"
+    maxlength="500"
+  ></textarea>
+
+  <button
+    class="review-form-submit-button"
+    type="submit"
+  >
+    Submit Review
+  </button>
+</form>

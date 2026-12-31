@@ -17,7 +17,7 @@ import { SessionMapper } from '../../shared/mappers/sessionMapper';
   templateUrl: './your-sessions.html',
 })
 export class YourSessions {
-  sessions: SessionDto[] = [];
+  sessions: SessionDto[] | null = null;
   private readonly _sessionService = inject(SessionsService);
   private readonly _authenticationService = inject(AuthenticationService);
   private readonly subscriptions = new Subscription();

@@ -48,3 +48,27 @@
 
 
 </main>
+
+
+<dialog
+  #reviewDialog
+  class="review-dialog"
+  (close)="selectedPlayer = null"
+>
+  @if (selectedPlayer) {
+    <app-review-form
+      [reviewedUser]="selectedPlayer.name"
+      (reviewSubmitted)="reviewDialog.close()"
+    >
+      <button
+        reviewFormClose
+        type="button"
+        class="review-dialog-close"
+        aria-label="Close review"
+        (click)="reviewDialog.close()"
+      >
+        ←
+      </button>
+    </app-review-form>
+  }
+</dialog>

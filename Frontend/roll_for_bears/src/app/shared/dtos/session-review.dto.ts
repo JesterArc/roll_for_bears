@@ -1,5 +1,4 @@
 export interface SessionReviewDto {
-  id: string;
   reviewer_id: string;
   reviewer_name: string;
   rating: number;

@@ -16,6 +16,7 @@ export class FriendsList {
   protected sendingRequest: boolean = false;
   protected requestError: string = '';
   private readonly cdr = inject(ChangeDetectorRef);
+  protected readonly removingFriend = new Set<string>();
 
   protected friendUsername = new FormControl('', {
     nonNullable: true,
@@ -65,6 +66,26 @@ export class FriendsList {
             this.requestError = 'Could not send friend request';
         }
 
+        this.cdr.markForCheck();
+      }
+    })
+  }
+
+  protected removeFriend(friendUuid: string): void {
+    if (this.removingFriend.has(friendUuid)) {
+      return;
+    }
+
+    this.removingFriend.add(friendUuid);
+
+    this._friendsService.removeFriend(friendUuid).subscribe({
+      next: (result) => {
+        this._friendsService.notifyFriendsChange();
+        this.removingFriend.delete(friendUuid);
+        this.cdr.markForCheck();
+      }, error: err => {
+        this.removingFriend.delete(friendUuid);
+        console.log("Failed to remove friend", err);
         this.cdr.markForCheck();
       }
     })

@@ -33,6 +33,10 @@ export class FriendService {
     return this.http.delete(`${this.apiUrl}/reject/${friendUuid}`, { responseType: 'text', });
   }
 
+  public removeFriend(friendUuid: string): Observable<string>{
+    return this.http.delete(`${this.apiUrl}/remove/${friendUuid}`, { responseType: 'text' });
+  }
+
   public notifyFriendsChange(): void {
     this.friendsChanged.next();
   }

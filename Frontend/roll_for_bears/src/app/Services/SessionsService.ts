@@ -27,7 +27,9 @@ export class SessionsService {
     return this.http.get<SessionInfoSpecificDto>(`${this.apiUrl}/${sessionId}`);
   }
 
-  getUserSessions(userUuid: string) {
-    return this.http.get<SessionInfoSpecificDto[]>(`${this.apiUrl}/user/${userUuid}`)
+  getUserSessions(page = 1, pageSize = 10): Observable<SessionInfoSpecificDto[]> {
+    return this.http.get<SessionInfoSpecificDto[]>(`${this.apiUrl}/users`, {
+      params: { page: page, pageSize: pageSize }
+    })
   }
 }

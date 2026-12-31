@@ -154,3 +154,8 @@
   color: var(--rfb-secondary-text);
   font-size: 14px;
 }
+
+.profile-list-error {
+  color: var(--rfb-error-message);
+  font-size: 14px;
+}

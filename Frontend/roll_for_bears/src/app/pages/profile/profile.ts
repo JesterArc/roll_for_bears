@@ -12,6 +12,8 @@ import { SessionReviewDto } from '../../shared/dtos/session-review.dto';
 import { ReviewCard } from '../../shared/review-card/review-card';
 import { RouterLink } from '@angular/router';
 import { FriendService } from '../../Services/FriendService';
+import { ReviewService } from '../../Services/ReviewService';
+import { ReviewMapper } from '../../shared/mappers/ReviewMapper';
 
 @Component({
   imports: [NavBar, FriendsList, SessionCard, ReviewCard, RouterLink],
@@ -27,6 +29,7 @@ export class Profile {
   private readonly subscriptions = new Subscription();
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly _friendsService = inject(FriendService);
+  private readonly _reviewService = inject(ReviewService);
 
   protected username: string = '';
 
@@ -35,24 +38,8 @@ export class Profile {
   protected friendsError: boolean = false;
 
 
-  protected reviews: SessionReviewDto[] = [
-    {
-      id: '1',
-      reviewer_id: '1',
-      reviewer_name: 'Olo1',
-      rating: 5,
-      review_title: 'Amazing Game Master',
-      review_content: 'Great storytelling and fantastic atmosphere.',
-    },
-    {
-      id: '2',
-      reviewer_id: '2',
-      reviewer_name: 'Smok2',
-      rating: 4,
-      review_title: 'Really good session',
-      review_content: 'Interesting characters and a well-prepared adventure.',
-    },
-  ];
+  protected reviews: SessionReviewDto[] = [];
+  protected reviewsError: boolean = false;
 
   protected sessions: SessionDto[] = [];
   protected loadingSessions = false;
@@ -76,23 +63,25 @@ export class Profile {
         this.cdr.markForCheck();
 
         if (!this.loadingSessions) {
-          this.loadUserSessions(user.uuid);
+          this.loadUserSessions();
         }
 
         if (!this.loadingFriends) {
           this.loadFriends();
         }
+
+        this.loadReviews(user.uuid);
       })
     );
   }
 
-  private loadUserSessions(userUuid: string): void {
+  private loadUserSessions(): void {
     this.loadingSessions = true;
     this.sessionsError = false;
     this.cdr.markForCheck();
 
     this.subscriptions.add(
-      this._sessionService.getUserSessions(userUuid).subscribe({
+      this._sessionService.getUserSessions().subscribe({
         next: (result) => {
           this.sessions = result.map(SessionMapper.toSessionDto);
           this.loadingSessions = false;
@@ -127,6 +116,20 @@ export class Profile {
     )
   }
 
+  private loadReviews(userUuid: string): void {
+    this.reviewsError = false;
+    this.subscriptions.add(
+      this._reviewService.getReviewsOfUser(userUuid).subscribe({
+        next: (result) => {
+          this.reviews = result.map(ReviewMapper.toReviewCard);
+          this.cdr.markForCheck();
+        }, error: error => {
+          this.reviewsError = true;
+          this.cdr.markForCheck();
+        }
+      })
+    )
+  }
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
   }

@@ -27,6 +27,8 @@
         <button
           type="button"
           aria-label="remove-button"
+          (click)="removeFriend(friend.uuid)"
+          [disabled]="removingFriend.has(friend.uuid)"
         >
           <span class="remove-icon"></span>
         </button>

@@ -45,14 +45,14 @@ export class YourSessions {
         }
 
         this.loading = true;
-        this.loadUserSessions(user.uuid);
+        this.loadUserSessions();
       }),
     );
   }
 
-  private loadUserSessions(userUuid: string) {
+  private loadUserSessions() {
     this.subscriptions.add(
-      this._sessionService.getUserSessions(userUuid).subscribe({
+      this._sessionService.getUserSessions().subscribe({
         next: (sessions) => {
           this.sessions = sessions.map(SessionMapper.toSessionDto);
           this.loading = false;

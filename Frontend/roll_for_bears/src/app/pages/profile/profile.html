@@ -52,7 +52,7 @@
               @if (loadingSessions){
                 <p>Loading sessions...</p>
               } @else if (sessionsError) {
-                <p>Could not load sessions</p>
+                <p class="profile-list-error">Could not load sessions</p>
               } @else {
                 @for (session of sessions; track session.id){
                   <app-session-card [session]="session" [routerLink]="['/session-details', session.id]"></app-session-card>
@@ -68,12 +68,16 @@
             <h3>My reviews:</h3>
 
             <div class="profile-list">
-              @for (review of reviews; track review.id){
-                <app-review-card [review]="review"></app-review-card>
-              } @empty {
-                <p class="profile-list-empty">
-                  You haven't received any reviews yet.
-                </p>
+              @if (reviewsError){
+                <p class="profile-list-error">Could not load reviews</p>
+              } @else {
+                @for (review of reviews; track review){
+                  <app-review-card [review]="review"></app-review-card>
+                } @empty {
+                  <p class="profile-list-empty">
+                    You haven't received any reviews yet.
+                  </p>
+                }
               }
             </div>
           }

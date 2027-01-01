@@ -60,7 +60,7 @@ public class PlayerReviewsService : ValidatingServiceBase, IPlayerReviewsApi
             ReviewText = pr.ReviewText, StarScore = pr.StarScore, Title = pr.Title,
             ReviewerUuid = pr.ReviewerUuid, ReviewerUsername = usernames[pr.ReviewerUuid],
             RevieweeUuid = userUuid, RevieweeUsername = usernames[userUuid],
-            ProfilePicture = creatorsCosmetics[pr.RevieweeUuid]
+            ProfilePicture = creatorsCosmetics[pr.ReviewerUuid]
         }).ToList();
     }
 

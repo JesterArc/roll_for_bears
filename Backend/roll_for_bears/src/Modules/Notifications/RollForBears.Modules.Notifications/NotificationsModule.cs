@@ -11,19 +11,16 @@ using RollForBears.Modules.Shared_Kernel.Events;
 
 namespace RollForBears.Modules.Notifications;
 
-public static class NotificationModule
+public static class NotificationsModule
 {
-    public static IServiceCollection AddNotificationModule(this IServiceCollection services, IConfiguration configuration)
+    public static IServiceCollection AddNotificationsModule(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration["DB_CONNECTION_STRING"] ?? throw new InvalidOperationException(
             "DB_CONNECTION_STRING is not configured.");
 
-        services.AddDbContext<NotificationDbContext>(options =>
-            options.UseNpgsql(
-                connectionString
-            ));
+        services.AddDbContext<NotificationsDbContext>(options => options.UseNpgsql(connectionString));
 
-        services.AddScoped<INotificationApi, NotificationService>();
+        services.AddScoped<INotificationApi, NotificationsService>();
         services.AddScoped<INotificationHandler<UserRegistered>, UserRegisteredHandler>();
 
         try

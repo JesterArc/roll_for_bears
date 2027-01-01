@@ -75,7 +75,7 @@ internal sealed class UsersService : ValidatingServiceBase, IUsersApi
         await _dbContext.Accounts.AddAsync(account, cancellationToken);
         await _dbContext.AccountCosmetics.AddAsync(cosmetics, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
-        await _eventBus.PublishAsync(new UserRegistered(Guid.NewGuid(), account.Uuid), cancellationToken);
+        await _eventBus.PublishAsync(new UserRegistered(Guid.NewGuid(), account.Uuid, time), cancellationToken);
     }
 
     public async Task<LoginResultDto> LoginAsync(LoginRequestDto request, string? tokenRequest, CancellationToken cancellationToken)

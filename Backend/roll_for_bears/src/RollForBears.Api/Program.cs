@@ -24,7 +24,7 @@ builder.Services.AddUsersModule(builder.Configuration);
 builder.Services.AddSessionsModule(builder.Configuration);
 builder.Services.AddRpgContentModule(builder.Configuration);
 builder.Services.AddSocialModule(builder.Configuration);
-builder.Services.AddNotificationModule(builder.Configuration);
+builder.Services.AddNotificationsModule(builder.Configuration);
 
 builder.Services.AddScoped<IUserValidateService, UserValidateService>();
 

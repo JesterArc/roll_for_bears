@@ -3,9 +3,9 @@ using RollForBears.Modules.Notifications.Models;
 
 namespace RollForBears.Modules.Notifications.Database;
 
-public partial class NotificationDbContext : DbContext
+public partial class NotificationsDbContext : DbContext
 {
-    public NotificationDbContext(DbContextOptions<NotificationDbContext> options)
+    public NotificationsDbContext(DbContextOptions<NotificationsDbContext> options) : base(options)
     {
         
     }

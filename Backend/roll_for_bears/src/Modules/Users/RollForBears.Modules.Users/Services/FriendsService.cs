@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using RollForBears.Modules.Shared_Kernel;
+using RollForBears.Modules.Shared_Kernel.Events;
 using RollForBears.Modules.Shared_Kernel.Exceptions;
 using RollForBears.Modules.Users.Contracts.Api;
 using RollForBears.Modules.Users.Contracts.DTOs;
@@ -12,11 +13,13 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
 {
     private readonly UsersDbContext _dbContext;
     private readonly IUsersApi _userApi;
+    private readonly IEventBus _eventBus;
 
-    public FriendsService(UsersDbContext dbContext, IUsersApi userApi)
+    public FriendsService(UsersDbContext dbContext, IUsersApi userApi, IEventBus eventBus)
     {
         _dbContext = dbContext;
         _userApi = userApi;
+        _eventBus = eventBus;
     }
     
     public async Task SendFriendInviteAsync(Guid userUuid, Guid friendUuid, CancellationToken cancellationToken)
@@ -32,7 +35,7 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
         {
             throw new BadRequestException("Users are already friends or a friend request was already sent");
         }
-
+        
         await _dbContext.Friends.AddAsync(
             new Friend
             {
@@ -43,6 +46,8 @@ public class FriendsService : ValidatingServiceBase, IFriendsApi
             }, cancellationToken);
         
         await _dbContext.SaveChangesAsync(cancellationToken);
+        await _eventBus.PublishAsync(new FriendRequestSent(Guid.NewGuid(), userUuid, friendUuid, 
+            DateTime.UtcNow), cancellationToken);
     }
 
     public async Task SendFriendInviteByUsernameAsync(Guid userUuid, string username, CancellationToken cancellationToken)

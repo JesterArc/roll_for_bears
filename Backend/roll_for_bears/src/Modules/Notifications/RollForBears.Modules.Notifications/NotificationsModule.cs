@@ -22,6 +22,7 @@ public static class NotificationsModule
 
         services.AddScoped<INotificationApi, NotificationsService>();
         services.AddScoped<INotificationHandler<UserRegistered>, UserRegisteredHandler>();
+        services.AddScoped<INotificationHandler<FriendRequestSent>, FriendRequestSentHandler>();
 
         try
         {

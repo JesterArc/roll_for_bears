@@ -17,24 +17,24 @@ public class UserRegisteredHandler : INotificationHandler<UserRegistered>
         _usersApi = usersApi;
     }
     
-    public async Task Handle(UserRegistered @event, CancellationToken cancellationToken)
+    public async Task Handle(UserRegistered notification, CancellationToken cancellationToken)
     {
-        var username = await _usersApi.GetPlayerUsernameAsync(@event.UserUuid, cancellationToken);
+        var username = await _usersApi.GetPlayerUsernameAsync(notification.UserUuid, cancellationToken);
         if (string.IsNullOrWhiteSpace(username)) return;
         var message = $"Welcome to Roll for Bears {username}! We are so happy to have you here - " +
-                      "take a seat and make yourself comfortable";
+                      "take a seat and make yourself comfortable.";
 
-        var notification = new Notification
+        var newNotification = new Notification
         {
             Uuid = Guid.NewGuid(),
             Message = message,
-            TargetUuid = @event.UserUuid,
-            Type = @event.GetType().Name,
-            OwnerUuid = @event.UserUuid,
-            CreatedAt = @event.TimeStamp
+            TargetUuid = notification.UserUuid,
+            Type = notification.GetType().Name,
+            OwnerUuid = notification.UserUuid,
+            CreatedAt = notification.TimeStamp
         };
         
-        _dbContext.Notifications.Add(notification);
+        _dbContext.Notifications.Add(newNotification);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 }

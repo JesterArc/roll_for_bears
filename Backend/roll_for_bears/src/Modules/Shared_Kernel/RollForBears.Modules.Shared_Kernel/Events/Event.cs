@@ -1,3 +1,3 @@
 ﻿namespace RollForBears.Modules.Shared_Kernel.Events;
 
-public record Event(Guid Id, DateTime TimeStamp) : IEvent;
+public record Event(Guid Uuid, DateTime TimeStamp) : IEvent;

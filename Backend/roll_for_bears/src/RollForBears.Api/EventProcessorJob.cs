@@ -17,7 +17,7 @@ internal sealed class EventProcessorJob(InMemoryMessageQueue queue, IServiceScop
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Something went wrong! {EventId}", e.Id);
+                logger.LogError(ex, "Something went wrong! {EventId}", e.Uuid);
             }
         }
     }

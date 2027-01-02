@@ -12,6 +12,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 export class SessionInfo {
   @Input({required: true}) session!: SessionDto;
   @Input() showJoinForm = false;
+  @Input() showJoinError: string = '';
 
   @Output() joinRequested = new EventEmitter<SessionRole>();
 

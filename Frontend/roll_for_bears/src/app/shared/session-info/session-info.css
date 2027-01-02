@@ -171,3 +171,9 @@
   box-shadow: inset 0 0 0 2px var(--rfb-purple-soft-text);
 }
 
+.error-message {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--rfb-error-message);
+  font-size: 14px;
+}

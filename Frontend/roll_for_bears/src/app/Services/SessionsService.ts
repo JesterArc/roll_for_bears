@@ -5,6 +5,7 @@ import { SessionInfoListViewDto } from '../shared/dtos/SessionInfoListViewDto';
 import { SessionCreateRequestDto } from '../shared/dtos/SessionCreateRequestDDto';
 import { SessionInfo } from '../shared/session-info/session-info';
 import { SessionInfoSpecificDto } from '../shared/dtos/SessionInfoSpecificDto';
+import { SessionRole } from '../shared/dtos/session-player.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -31,5 +32,13 @@ export class SessionsService {
     return this.http.get<SessionInfoSpecificDto[]>(`${this.apiUrl}/users`, {
       params: { page: page, pageSize: pageSize }
     })
+  }
+
+  joinSession(sessionId: string, userRole: SessionRole): Observable<string>{
+    let role: string = userRole;
+    if (userRole === "GM") {
+      role = "Gamemaster";
+    }
+    return this.http.post<string>(`${this.apiUrl}/${sessionId}/join`, { role });
   }
 }

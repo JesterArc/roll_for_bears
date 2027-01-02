@@ -20,6 +20,7 @@ export class Sessions {
   private readonly cdr = inject(ChangeDetectorRef);
 
   selectedSession: SessionDto | null = null;
+  protected sessionJoinError: string = "";
   private detailsRequest?: Subscription;
 
   @ViewChild('sessionDialog')
@@ -32,11 +33,24 @@ export class Sessions {
   constructor(private router: Router, private _sessionsService: SessionsService) { }
 
   sendRequest(role: SessionRole): void {
+    this.sessionJoinError = '';
     if (!this.selectedSession) {
       return;
     }
 
-    console.log('Session:', this.selectedSession.id, 'Role:', role);
+    this._sessionsService.joinSession(this.selectedSession.id, role).subscribe({
+      next: () => {
+        this.closeSessionInfo()
+      },
+      error: err => {
+        if (err.error?.detail){
+          this.sessionJoinError = err.error.detail;
+        } else {
+          this.sessionJoinError = "Could not join session";
+        }
+        this.cdr.markForCheck();
+      }
+    })
   }
 
   openSessionInfo(session: SessionDto): void {
@@ -59,6 +73,7 @@ export class Sessions {
 
   onSessionDialogClosed(): void {
     this.selectedSession = null;
+    this.sessionJoinError = "";
   }
 
   goToYourSessions(): void {

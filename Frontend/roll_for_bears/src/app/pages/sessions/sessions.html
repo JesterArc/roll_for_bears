@@ -78,6 +78,7 @@
     <app-session-info
       [session]="selectedSession"
       [showJoinForm]="true"
+      [showJoinError]="sessionJoinError"
       (joinRequested)="sendRequest($event)"
     >
       <button

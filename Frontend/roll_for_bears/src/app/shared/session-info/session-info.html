@@ -45,6 +45,12 @@
     <p>{{ session.description }}</p>
   </section>
 
+  @if (showJoinError) {
+    <span class="error-message">
+      {{ showJoinError }}
+    </span>
+  }
+
   @if (showJoinForm) {
     <form
       class="session-info-join-form"

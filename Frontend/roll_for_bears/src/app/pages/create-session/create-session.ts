@@ -57,6 +57,10 @@ export class CreateSession {
       nonNullable: true
     }),
 
+    notify_friends: new FormControl (false, {
+      nonNullable: true
+    }),
+
     game_system: new FormControl ('', {
       validators: [Validators.required],
       nonNullable: true
@@ -142,6 +146,7 @@ export class CreateSession {
       name: values.session_name,
       tagline: values.session_tagline,
       isGeneratingNotes: values.generate_notes,
+      notifyFriends: values.notify_friends,
       gameSystem: values.game_system,
       gameType: values.game_type === 'Campaign' ? 'Campaign' : 'Oneshot',
       minimalPlayers: values.min_players,

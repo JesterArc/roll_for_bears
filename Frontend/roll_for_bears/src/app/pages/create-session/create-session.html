@@ -125,25 +125,41 @@
           ></textarea>
         </div>
 
-        <div class="generate-notes-container">
-          <input
-            id="generate-notes"
-            class="generate-notes"
-            type="checkbox"
-            formControlName="generate_notes"
-          >
+        <div class="session-options-row">
+          <div class="session-option">
+            <input
+              id="generate-notes"
+              class="session-checkbox"
+              type="checkbox"
+              formControlName="generate_notes"
+            >
 
-          <label for="generate-notes">
-            Generate notes
-          </label>
+            <label for="generate-notes">
+              Generate notes
+            </label>
 
-          <button
-            class="generate-notes-info-button"
-            type="button"
-            aria-label="Generate notes information"
-          >
-            <span aria-hidden="true"></span>
-          </button>
+            <button
+              class="generate-notes-info-button"
+              type="button"
+              aria-label="Generate notes information"
+            >
+              <span aria-hidden="true"></span>
+            </button>
+
+          </div>
+
+          <div class="session-option">
+            <input
+              id="notify-friends"
+              class="session-checkbox"
+              type="checkbox"
+              formControlName="notify_friends"
+            >
+
+            <label for="notify-friends">
+              Notify friends
+            </label>
+          </div>
         </div>
       </section>
 

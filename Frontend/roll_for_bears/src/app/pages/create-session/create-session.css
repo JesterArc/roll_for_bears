@@ -147,13 +147,13 @@
   padding-right: 48px;
 }
 
-.generate-notes-container {
+.session-option {
   align-items: center;
   display: flex;
   gap: 8px;
 }
 
-.generate-notes {
+.session-checkbox {
   flex-shrink: 0;
   width: 18px;
   height: 18px;
@@ -162,12 +162,12 @@
   color-scheme: dark;
 }
 
-.generate-notes:focus-visible {
+.session-checkbox:focus-visible {
   outline: 2px solid var(--rfb-purple-soft-text);
   outline-offset: 2px;
 }
 
-.generate-notes-container label {
+.session-option label {
   font-size: 14px;
   font-weight: 500;
 }
@@ -549,4 +549,12 @@
 .submit-error {
   justify-self: end;
   text-align: right;
+}
+
+
+.session-options-row {
+  display: grid;
+  gap: 16px;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }

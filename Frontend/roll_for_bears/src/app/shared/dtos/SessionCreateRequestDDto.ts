@@ -2,6 +2,7 @@ export interface SessionCreateRequestDto {
   name: string;
   tagline: string;
   isGeneratingNotes: boolean;
+  notifyFriends: boolean;
   gameSystem: string;
   gameType: 'Campaign' | 'Oneshot';
   minimalPlayers: number;
